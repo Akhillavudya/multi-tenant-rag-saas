@@ -66,7 +66,7 @@ allows one bot; the API enforces the cap server-side, not just in the UI.
 
 | Ingesting | Ready |
 |:---:|:---:|
-| <img src="docs/screenshots/06-uploading.png" alt="Document uploading and queued" width="440"> | <img src="docs/screenshots/07-sources-ready.png" alt="Both documents ready" width="440"> |
+| <img src="docs/screenshots/06-uploading.png" alt="Document uploading and queued" width="440"> | <img src="docs/screenshots/07-sources-ready.png" alt="All three documents ready" width="440"> |
 
 PDF, DOCX, TXT and Markdown, up to 25 MB. The file is size-checked while streaming,
 de-duplicated by content hash, and handed to a Celery worker *after* the database commit.
@@ -213,18 +213,6 @@ docs/
 PLAN.md           full architecture and phase plan
 LEARNING.md       concept notes written while building
 ```
-
----
-
-## Roadmap
-
-- [x] **Phase 0–1:** foundations, provider factory, core RAG pipeline
-- [x] **Phase 2:** multi-tenancy, Clerk auth, CRUD API, async ingestion
-- [x] **Phase 3:** streaming chat, bot-key auth, metering, plan limits
-- [ ] **Phase 4:** dashboard (bots, sources and playground done; conversations, settings and usage next)
-- [ ] **Phase 5:** embeddable widget
-- [ ] **Phase 6:** Stripe billing (test mode)
-- [ ] **Phase 7:** deployment and demo polish
 
 ---
 
