@@ -1,10 +1,10 @@
 """ORM tables: organizations, users, chatbots, documents (Phase 2) and
 conversations, messages, usage_records (Phase 3).
 
-PLAN §4's data model, restricted to what has a writer. `subscriptions` is still
-deliberately absent — it belongs to Phase 6 (billing), and a table nothing
-writes to is a schema guess that hardens into a migration before anyone learns
-whether it was right.
+PLAN §4's data model, restricted to what has a writer. `subscriptions` and
+`webhook_events` arrive in Phase 6, now that the Stripe webhook exists to write
+them — a table nothing writes to is a schema guess that hardens into a migration
+before anyone learns whether it was right.
 
 **The organizing principle: `org_id` is on every tenant-scoped row.**
 
@@ -47,6 +47,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -84,6 +85,22 @@ PUBLIC_KEY_BYTES = 32
 JSON_COLUMN = JSONB().with_variant(JSON(), "sqlite")
 
 
+def _db_enum(enum_cls: type[enum.Enum], type_name: str) -> SAEnum:
+    """A column type that stores each member's VALUE ("free"), not its NAME ("FREE").
+
+    SQLAlchemy's default for a Python enum is to persist `.name`. Our migrations
+    created every PostgreSQL enum type with the lowercase values, so the default
+    made Postgres reject every insert (`invalid input value for enum plan_tier:
+    "FREE"`) and would have failed every read of an existing row. SQLite stores
+    enums as plain VARCHAR, which is why the in-memory tests never noticed.
+    """
+    return SAEnum(
+        enum_cls,
+        name=type_name,
+        values_callable=lambda members: [member.value for member in members],
+    )
+
+
 def generate_public_key() -> str:
     """Create a widget key.
 
@@ -112,6 +129,47 @@ class PlanTier(enum.StrEnum):
     FREE = "free"
     PRO = "pro"
     BUSINESS = "business"
+
+
+class SubscriptionStatus(enum.StrEnum):
+    """Stripe's subscription lifecycle states, mirrored.
+
+    This vocabulary is Stripe's, not ours — which is exactly why the column that
+    stores it is a plain `String` and not a PostgreSQL enum, the only such
+    deviation in this file. A PG enum makes the database reject any value it has
+    not been taught, and Stripe is free to introduce a status without asking us.
+    The failure that buys is the worst-shaped one in the system: the webhook
+    500s, Stripe retries it for days, and every subscription change silently
+    stops applying while the app looks healthy. A `String` column stores the
+    unknown value, `_is_active_status` reads it as "not active", and the org
+    lands on free — wrong in the safe direction, and visible in the row.
+
+    Kept as an enum in Python anyway, because the comparisons in `core/billing.py`
+    should not be string literals scattered across a module.
+    """
+
+    ACTIVE = "active"
+    TRIALING = "trialing"
+    PAST_DUE = "past_due"
+    CANCELED = "canceled"
+    UNPAID = "unpaid"
+    INCOMPLETE = "incomplete"
+    INCOMPLETE_EXPIRED = "incomplete_expired"
+    PAUSED = "paused"
+
+
+# The statuses that entitle an org to its paid plan. `past_due` is deliberately
+# included: the card failed but Stripe is still retrying, and cutting a paying
+# customer off during the retry window is how a transient bank decline becomes a
+# support ticket and a churn event. Stripe moves the subscription to `unpaid` or
+# `canceled` when it gives up, and that is when entitlement actually ends.
+ACTIVE_SUBSCRIPTION_STATUSES: frozenset[str] = frozenset(
+    {
+        SubscriptionStatus.ACTIVE,
+        SubscriptionStatus.TRIALING,
+        SubscriptionStatus.PAST_DUE,
+    }
+)
 
 
 class UserRole(enum.StrEnum):
@@ -257,7 +315,7 @@ class Organization(Base):
     plan: Mapped[PlanTier] = mapped_column(
         # Explicit type name so Alembic emits a stable CREATE TYPE; an
         # auto-named type is painful to alter later.
-        SAEnum(PlanTier, name="plan_tier"),
+        _db_enum(PlanTier, "plan_tier"),
         nullable=False,
         default=PlanTier.FREE,
         server_default=PlanTier.FREE.value,
@@ -273,6 +331,15 @@ class Organization(Base):
     )
     chatbots: Mapped[list["Chatbot"]] = relationship(
         back_populates="organization", cascade="all, delete-orphan"
+    )
+
+    # uselist=False because the unique constraint on subscriptions.org_id makes
+    # this genuinely one-to-one. An org on the free plan that has never opened
+    # checkout has no row at all, so this is `None` far more often than not —
+    # every reader must handle that, and `plan` (not this) stays the authority
+    # on what the org is entitled to.
+    subscription: Mapped["Subscription | None"] = relationship(
+        back_populates="organization", cascade="all, delete-orphan", uselist=False
     )
 
     @property
@@ -305,7 +372,7 @@ class User(Base):
         index=True,
     )
     role: Mapped[UserRole] = mapped_column(
-        SAEnum(UserRole, name="user_role"),
+        _db_enum(UserRole, "user_role"),
         nullable=False,
         default=UserRole.MEMBER,
         server_default=UserRole.MEMBER.value,
@@ -362,11 +429,38 @@ class Chatbot(Base):
         JSON_COLUMN, nullable=False, default=dict, server_default="{}"
     )
 
+    # How this bot LOOKS and BEHAVES inside an embedded widget: greeting,
+    # accent colour, launcher label, suggested questions, allowed domains.
+    # JSONB for the same reason as `model_overrides` above — these are written
+    # by one owner in a settings form and read whole by one widget, never
+    # filtered on, and the key set grows with the product. A column per
+    # checkbox would be a migration per checkbox.
+    #
+    # Two consequences worth knowing before writing to it. The database does
+    # NOT validate the shape, so `api/schemas.WidgetSettings` is the only thing
+    # standing between this column and `{"accent": 42}`; read it through that
+    # model, never by raw key. And every value here is served to anonymous
+    # visitors by `GET /widget/config`, so nothing belongs in it that an owner
+    # would not print on their own homepage.
+    widget_settings: Mapped[dict] = mapped_column(
+        # `default=dict`, not `default={}`: a mutable default is evaluated once
+        # at import and then SHARED by every row created in the process, so one
+        # bot's edit appears on another's. Here that trap wears a cross-tenant
+        # costume, which is the worst one available.
+        JSON_COLUMN,
+        nullable=False,
+        default=dict,
+        # ORM-side `default` never fires for a writer that bypasses the ORM —
+        # including migration 0003, which has to put something in this NOT NULL
+        # column for every bot that already exists.
+        server_default="{}",
+    )
+
     embedding_model: Mapped[str] = mapped_column(String(120), nullable=False)
     dimension: Mapped[int] = mapped_column(Integer, nullable=False)
 
     status: Mapped[ChatbotStatus] = mapped_column(
-        SAEnum(ChatbotStatus, name="chatbot_status"),
+        _db_enum(ChatbotStatus, "chatbot_status"),
         nullable=False,
         default=ChatbotStatus.DRAFT,
         server_default=ChatbotStatus.DRAFT.value,
@@ -439,7 +533,7 @@ class Document(Base):
 
     filename: Mapped[str] = mapped_column(String(500), nullable=False)
     source_type: Mapped[SourceType] = mapped_column(
-        SAEnum(SourceType, name="source_type"),
+        _db_enum(SourceType, "source_type"),
         nullable=False,
         default=SourceType.FILE,
         server_default=SourceType.FILE.value,
@@ -452,7 +546,7 @@ class Document(Base):
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
 
     status: Mapped[DocumentStatus] = mapped_column(
-        SAEnum(DocumentStatus, name="document_status"),
+        _db_enum(DocumentStatus, "document_status"),
         nullable=False,
         default=DocumentStatus.PENDING,
         server_default=DocumentStatus.PENDING.value,
@@ -519,7 +613,7 @@ class Conversation(Base):
         index=True,
     )
     channel: Mapped[Channel] = mapped_column(
-        SAEnum(Channel, name="conversation_channel"),
+        _db_enum(Channel, "conversation_channel"),
         nullable=False,
         default=Channel.WIDGET,
         server_default=Channel.WIDGET.value,
@@ -597,7 +691,7 @@ class Message(Base):
         index=True,
     )
     role: Mapped[MessageRole] = mapped_column(
-        SAEnum(MessageRole, name="message_role"), nullable=False
+        _db_enum(MessageRole, "message_role"), nullable=False
     )
     content: Mapped[str] = mapped_column(Text, nullable=False)
 
@@ -675,4 +769,157 @@ class UsageRecord(Base):
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
+    )
+
+
+class Subscription(Base):
+    """What Stripe believes about one organization's billing, mirrored locally.
+
+    **This table is not the authority on entitlement.** `organizations.plan` is,
+    and Phase 3 reads only that. This row explains *why* the plan is what it is:
+    who is paying, under which Stripe objects, in what state, and until when.
+    Splitting it that way means the hot path — every chat message checking a cap
+    — touches one already-loaded column instead of joining to billing, and it
+    means a bug in this mirror can never silently grant a plan.
+
+    **Exactly one writer: the Stripe webhook.** No user action writes here. A
+    request that merely *started* checkout has proven nothing — the browser can
+    be closed on the payment page, the card can decline, the session can expire.
+    Writing on the request and correcting on the webhook would mean a window
+    where an org has a subscription it never paid for, and that window is
+    reachable on purpose by anyone who opens checkout and walks away.
+
+    One row per org, forever. It is created by the first successful checkout and
+    then only ever updated — never deleted, not even on cancellation. That is
+    what keeps `stripe_customer_id` available after a customer cancels, so
+    re-subscribing reuses their Stripe customer instead of creating a second one
+    and scattering their invoice history across two records.
+    """
+
+    __tablename__ = "subscriptions"
+
+    id: Mapped[uuid.UUID] = _pk()
+
+    # unique, not just indexed: the one-row-per-org rule is the whole shape of
+    # this table, and a constraint the database enforces survives a webhook
+    # arriving twice in parallel. A uniqueness rule kept only in application
+    # code is a rule that holds until two workers run at once.
+    org_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+
+    # Stripe's two identifiers. Both unique and indexed because the webhook
+    # arrives holding one of them and nothing else — it has no idea which org it
+    # concerns until one of these resolves it. That lookup is the entire join
+    # between Stripe's world and ours.
+    stripe_customer_id: Mapped[str] = mapped_column(
+        String(120), nullable=False, unique=True, index=True
+    )
+    stripe_subscription_id: Mapped[str | None] = mapped_column(
+        String(120), nullable=True, unique=True, index=True
+    )
+
+    # The plan this subscription pays for, resolved from the Stripe price id by
+    # `core/billing.py`. Stored rather than re-derived on read so that a later
+    # edit to the price->plan map cannot silently rewrite billing history.
+    plan: Mapped[PlanTier] = mapped_column(
+        _db_enum(PlanTier, "plan_tier"), nullable=False
+    )
+
+    # String, not SAEnum — see SubscriptionStatus for why an external vocabulary
+    # must not be validated by our database.
+    status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+
+    # When the paid period ends. Nullable because Stripe does not always supply
+    # it (an incomplete subscription has no period yet). Timezone-aware, like
+    # every other timestamp here: Stripe sends Unix seconds, which are UTC, and
+    # a naive column is where that fact gets lost.
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    # Not in PLAN §4, and needed for the phase's done-when. Cancelling through
+    # Stripe's customer portal does NOT set status to `canceled` — it leaves the
+    # subscription `active` and sets this flag, and the status changes only when
+    # the paid period actually elapses. Without this column the dashboard cannot
+    # distinguish "active" from "active, ending on the 30th", so a customer who
+    # just cancelled sees no evidence that anything happened and cancels again.
+    cancel_at_period_end: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+
+    created_at: Mapped[datetime] = _created_at()
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    organization: Mapped["Organization"] = relationship(back_populates="subscription")
+
+
+class WebhookEvent(Base):
+    """A ledger of Stripe event ids we have already applied.
+
+    Stripe guarantees *at-least-once* delivery, not exactly-once. It retries on
+    any non-2xx for up to three days, it retries on its own timeouts, and the
+    dashboard has a "resend" button a human can press. So the same event WILL
+    arrive more than once, and the handler has to be safe when it does.
+
+    **New term — idempotency.** An operation is idempotent when applying it
+    twice leaves the same result as applying it once. Plain English: "doing it
+    again changes nothing." Necessary here because the alternatives are worse —
+    trusting the network not to duplicate is not an option Stripe offers, and
+    checking "does the outcome already look applied?" breaks the moment two
+    events differ only in ordering.
+
+    This table is the standard implementation: insert the event id first, inside
+    the same transaction that applies the change. The unique primary key means
+    the second delivery loses the insert, the transaction rolls back, and the
+    handler returns 200 without applying anything twice. Correctness is the
+    database's job, not a `SELECT` followed by a hopeful `INSERT` — those two
+    statements have a gap between them, and duplicate webhooks arrive in
+    parallel precisely because a retry overlaps a slow original.
+
+    Why plan changes need it even though "set plan to pro" looks harmless to
+    repeat: events are not only duplicated, they are delivered **out of order**.
+    A replayed `subscription.updated` carrying stale data, applied after a
+    `subscription.deleted`, would resurrect a cancelled org's paid plan. The
+    ledger stops the replay; `core/billing.py` stops the reorder.
+    """
+
+    __tablename__ = "webhook_events"
+
+    # Stripe's own event id (`evt_...`) IS the primary key. Generating a UUID
+    # here and putting the Stripe id in a unique column would work identically,
+    # and would also invite someone to insert a row without one.
+    id: Mapped[str] = mapped_column(String(120), primary_key=True)
+
+    # Kept for operators reading the table during an incident, not for logic.
+    event_type: Mapped[str] = mapped_column(String(80), nullable=False)
+
+    # Nullable: an event can be rejected before its org is known (unrecognised
+    # customer, price we do not sell), and it still must not be reprocessed.
+    org_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
+    # This table grows forever and is only ever read by primary key. A periodic
+    # `DELETE WHERE received_at < now() - interval '30 days'` is safe once
+    # Stripe can no longer retry (its retry window is 3 days); the index makes
+    # that cleanup cheap. Not scheduled yet — noted here so the eventual "why is
+    # this table 40GB" has its answer written down before it is asked.
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+        index=True,
     )

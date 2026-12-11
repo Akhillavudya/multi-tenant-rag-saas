@@ -10,11 +10,16 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.billing import billing_router
+from app.api.billing import webhook_router as billing_webhook_router
 from app.api.chat import playground_router, widget_router
 from app.api.chatbots import router as chatbots_router
+from app.api.conversations import inbox_router as conversations_inbox_router
 from app.api.conversations import router as conversations_router
 from app.api.documents import router as documents_router
 from app.api.health import router as health_router
+from app.api.widget import assets_router as widget_assets_router
+from app.api.widget import config_router as widget_config_router
 from app.config import settings
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
@@ -94,7 +99,17 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-Bot-Key", "X-Request-ID"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "X-Bot-Key",
+        "X-Request-ID",
+        # The widget's report of which page it is embedded on. Needed because
+        # the chat frame is served from THIS origin, so its own requests are
+        # same-origin and carry no `Origin` header at all — see
+        # `security/bot_key.effective_origin`.
+        "X-Widget-Origin",
+    ],
     # Response headers are invisible to browser JS unless exposed. These three
     # let a client show its own rate-limit budget and quote a request id when
     # reporting a problem.
@@ -108,6 +123,18 @@ app.include_router(health_router)
 app.include_router(chatbots_router)
 app.include_router(documents_router)
 app.include_router(conversations_router)
+app.include_router(conversations_inbox_router)
 app.include_router(playground_router)
-# The only router authenticated by bot key rather than by a session token.
+app.include_router(billing_router)
+# Authenticated by bot key rather than by a session token.
 app.include_router(widget_router)
+app.include_router(widget_config_router)
+# Unauthenticated by necessity: `loader.js` is fetched by a <script> tag, which
+# cannot send a header. It carries no secret — the file is byte-identical for
+# every tenant, and the bot key comes from the customer's own HTML. See
+# api/widget.py.
+app.include_router(widget_assets_router)
+# Unauthenticated by necessity, and the only unauthenticated WRITE path in the
+# system: Stripe cannot hold a Clerk session. Its authentication is the webhook
+# signature, verified before anything else happens — see api/billing.py.
+app.include_router(billing_webhook_router)

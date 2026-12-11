@@ -42,8 +42,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # Groq's strongest free-tier instruction-follower. Fast enough that it is a
-# genuine fallback rather than a degraded mode.
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+# genuine fallback rather than a degraded mode. Overridable via GROQ_MODEL —
+# the previous default (llama-3.3-70b-versatile) was retired and went 404.
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 
 # Same reasoning as Gemini: the facts live in the retrieved context, so
 # creativity here only buys drift away from them.

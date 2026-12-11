@@ -47,6 +47,7 @@ from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.widget import origin_allowed, parse_widget_settings
 from app.db.base import get_db
 from app.db.tables import Chatbot, ChatbotStatus, Organization
 
@@ -91,6 +92,24 @@ class BotDisabledError(BotKeyError):
     A separate status because it is a different situation: the credential is
     genuine and the site owner disabled the bot on purpose. Retrying with a new
     key would not help, and a 401 would send a widget into a reload loop.
+    """
+
+
+class OriginNotAllowedError(BotKeyError):
+    """The key is valid; this website is not on its allowlist -> 403.
+
+    Raised only when the bot's owner has actually listed domains — an empty list
+    permits everything, which is the right default for a credential that is
+    public by design.
+
+    **What this defends and what it does not.** `Origin` is set by the browser,
+    so a page cannot lie about which site it is. But a non-browser client simply
+    omits the header, and `origin_allowed` therefore permits an absent one. The
+    property this buys is real and narrow: a key copied out of one customer's
+    HTML cannot be pasted into another website and used there *from a browser*,
+    which is the abuse that actually happens. It is not authentication, and the
+    limits that bound a stolen key remain the per-key rate limit and the org's
+    monthly cap.
     """
 
 
@@ -185,6 +204,71 @@ def resolve_bot_key(db: Session, key: str | None) -> BotContext:
     )
 
 
+# The widget's own report of which page it is embedded on. See
+# `effective_origin` for why the browser's `Origin` header cannot answer that
+# question by itself.
+WIDGET_ORIGIN_HEADER = "X-Widget-Origin"
+
+
+def effective_origin(origin: str | None, widget_origin: str | None) -> str | None:
+    """Which value the allowlist is actually checked against.
+
+    **The problem this solves, because it is not obvious.** `frame.html` is
+    served from the API's own origin, so every request the chat UI makes back to
+    the API is SAME-ORIGIN — and browsers send no `Origin` header on a
+    same-origin request. Checking `Origin` alone would therefore never fire for
+    the widget itself, only for a script calling the API cross-origin. The
+    feature would look implemented and do nothing.
+
+    So the frame forwards the origin it is embedded on, in its own header. It
+    does not take that value from `location` or from a script attribute: it
+    reads `event.origin` off the loader's `init` postMessage, which the BROWSER
+    stamps and the embedding page cannot forge from JavaScript. Within a
+    browser, using our real loader, that value is trustworthy.
+
+    `X-Widget-Origin` wins when both are present, because it is the one that
+    names the page a visitor is actually looking at.
+
+    **And the bypass, stated plainly:** someone who writes their own client
+    instead of using our loader controls every header, and can send an allowed
+    origin or none at all. That is not a hole this function can close — it is
+    the nature of a credential published in HTML. The allowlist stops a copied
+    key from working when pasted into another website, which is the abuse that
+    actually happens; the per-key rate limit and the org's monthly cap are what
+    bound the abuse it cannot stop.
+    """
+    return widget_origin or origin
+
+
+def enforce_origin(context: BotContext, origin: str | None) -> None:
+    """Reject a browser origin the bot's owner has not listed.
+
+    A separate function rather than a third argument to `resolve_bot_key`, and
+    that is deliberate: resolution takes ONLY the key, and `test_bot_key.py`
+    asserts on the signature to keep it that way. Resolution answers "whose bot
+    is this?"; this answers "may this page use it?". Different questions, and
+    the first must not grow parameters the second needs.
+
+    Called from `require_bot`, so it covers every widget route at once —
+    including `/widget/chat`, which is the one that spends the customer's
+    quota. An allowlist enforced per-handler is an allowlist that is missing
+    from the handler somebody adds next month.
+    """
+    settings = parse_widget_settings(context.chatbot.widget_settings)
+    if origin_allowed(origin, settings.allowed_domains):
+        return
+
+    logger.info(
+        "widget origin not allowed",
+        extra={
+            "org_id": str(context.org_id),
+            "chatbot_id": str(context.chatbot_id),
+            "origin": origin,
+        },
+    )
+    raise OriginNotAllowedError("this site is not allowed to embed this chatbot")
+
+
 # --------------------------------------------------------------------------
 # FastAPI wiring
 # --------------------------------------------------------------------------
@@ -194,6 +278,8 @@ def require_bot(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
     x_bot_key: Annotated[str | None, Header()] = None,
+    origin: Annotated[str | None, Header()] = None,
+    x_widget_origin: Annotated[str | None, Header()] = None,
 ) -> BotContext:
     """Dependency for widget routes: authenticate the key, yield the scope.
 
@@ -201,9 +287,15 @@ def require_bot(
     router-level attachment, same population of `request.state` so the logging
     middleware can tag the access log with the tenant. Two auth mechanisms that
     look alike are two mechanisms a reviewer can check at the same speed.
+
+    The origin allowlist is enforced HERE rather than in a handler, which is
+    what makes it cover `/widget/chat` — the endpoint that spends the customer's
+    quota — as well as the cosmetic config endpoint, and every widget route
+    added later without anyone remembering to ask.
     """
     try:
         context = resolve_bot_key(db, x_bot_key)
+        enforce_origin(context, effective_origin(origin, x_widget_origin))
     except MissingBotKeyError as exc:
         raise HTTPException(
             status_code=401,
@@ -215,6 +307,11 @@ def require_bot(
     except BotDisabledError as exc:
         # 403: authenticated, deliberately not authorized. See the class
         # docstring on why this is not a 401.
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except OriginNotAllowedError as exc:
+        # Also 403, and the message deliberately names nothing: the site being
+        # refused has just proven it is not one the owner listed, so it learns
+        # that this key is not usable here and nothing else about the bot.
         raise HTTPException(status_code=403, detail=str(exc)) from exc
 
     request.state.org_id = str(context.org_id)

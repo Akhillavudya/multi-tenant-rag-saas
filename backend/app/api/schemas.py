@@ -21,10 +21,12 @@ nothing here returns `clerk_org_id`, internal user ids, or filesystem paths.
 
 import uuid
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.chat import MAX_QUESTION_CHARS
+from app.core.widget import WidgetSettings, parse_widget_settings
 from app.db.tables import (
     Channel,
     ChatbotStatus,
@@ -44,6 +46,43 @@ _STRICT_IN = ConfigDict(extra="forbid")
 # the field selection — which means the whitelist below is what ships, not
 # whatever the ORM happens to have loaded.
 _FROM_ORM = ConfigDict(from_attributes=True)
+
+
+# --------------------------------------------------------------------------
+# Widget appearance (Phase 5)
+# --------------------------------------------------------------------------
+#
+# `WidgetSettings` and its two helpers live in `core/widget.py`, not here, and
+# the reason is a layering one: `security/bot_key.py` enforces the origin
+# allowlist stored in those settings during AUTHENTICATION, and the layer that
+# decides who you are must not import from the layer that formats JSON. They are
+# re-exported so request/response models below can use the natural name.
+#
+# `WidgetConfigOut` stays in this module, because unlike the settings it has no
+# meaning outside HTTP — it is purely what one endpoint returns.
+
+
+class WidgetConfigOut(BaseModel):
+    """What the iframe fetches before it can render anything.
+
+    A separate model from `WidgetSettings` rather than the same one returned
+    directly, because the two answer different questions. Settings are what the
+    OWNER stored; this is what a VISITOR is told — the same appearance fields,
+    plus the bot's display name, minus anything operational.
+
+    Note what is not here: no `public_key` (the caller already sent it), no
+    org id or name, no plan, no document count, no model or provider. A widget
+    needs none of it, and every one of those would be a fact about a business
+    published to anyone who reads the network tab.
+    """
+
+    name: str
+    greeting: str
+    launcher_label: str
+    accent: str
+    position: Literal["right", "left"]
+    suggested_questions: list[str]
+    show_branding: bool
 
 
 # --------------------------------------------------------------------------
@@ -88,6 +127,16 @@ class ChatbotUpdate(BaseModel):
     model_overrides: dict | None = None
     status: ChatbotStatus | None = None
 
+    # Typed, not `dict | None`. The column is JSONB and the database validates
+    # nothing, so this annotation is the entire guarantee that what lands in it
+    # has the shape `GET /widget/config` expects. `model_dump()` in the PATCH
+    # handler turns it back into a plain dict for storage — sending the whole
+    # object is correct here even though the rest of the model is PATCH-style:
+    # settings are a single small blob, and merging them field-by-field would
+    # need a second layer of "was this key mentioned?" bookkeeping inside a
+    # value that is already read and written whole.
+    widget_settings: WidgetSettings | None = None
+
 
 class ChatbotOut(BaseModel):
     """A chatbot as the dashboard sees it."""
@@ -108,7 +157,24 @@ class ChatbotOut(BaseModel):
     # else. It can never read or modify documents, which is why the chat
     # endpoint in Phase 3 resolves it to org+bot and stops there.
     public_key: str
+    # Validated on the way OUT as well as in, so the dashboard's settings form
+    # is always populated with a complete object — including for bots created
+    # before this column existed, whose stored value is `{}`.
+    widget_settings: WidgetSettings
     created_at: datetime
+
+    @field_validator("widget_settings", mode="before")
+    @classmethod
+    def _coerce_widget_settings(cls, value: object) -> object:
+        """Tolerate a malformed stored blob rather than 500 the settings page.
+
+        Same reasoning as `parse_widget_settings`: bad data in this column must
+        degrade to defaults, because the person who could fix it is the person
+        being shown the error.
+        """
+        if isinstance(value, dict):
+            return parse_widget_settings(value)
+        return value
 
 
 # --------------------------------------------------------------------------
@@ -244,6 +310,66 @@ class ConversationDetailOut(ConversationOut):
     messages: list[MessageOut]
 
 
+class ConversationSummaryOut(ConversationOut):
+    """One row of the org-wide inbox (Phase 4.4).
+
+    Carries the three things the list renders: which bot, how long the thread
+    is, and what it was about. Computed in the same query as the rows — fetching
+    them per row afterwards would be the N+1 `ConversationOut` was shaped to
+    avoid, just moved from the server to the browser.
+    """
+
+    chatbot_name: str
+    message_count: int
+    # The thread's first question, truncated server-side. A preview is a label,
+    # not content: shipping whole questions for 50 rows to show 80 chars of each
+    # is bytes for nothing.
+    preview: str | None
+
+
+# --------------------------------------------------------------------------
+# Providers (Phase 4.5 model picker)
+# --------------------------------------------------------------------------
+
+
+class LlmProvidersOut(BaseModel):
+    """What the settings form may offer, read from the factory registry.
+
+    `default` and `fallback` are shown so the owner understands what "Default"
+    in the dropdown actually means today — a label that reads "Default" with no
+    referent is a setting nobody can reason about.
+    """
+
+    available: list[str]
+    default: str
+    fallback: str | None
+
+
+class ProvidersOut(BaseModel):
+    llm: LlmProvidersOut
+
+
+# --------------------------------------------------------------------------
+# Daily usage (Phase 4.6 trend chart)
+# --------------------------------------------------------------------------
+
+
+class DailyUsagePoint(BaseModel):
+    date: str  # ISO "YYYY-MM-DD", UTC
+    messages: int
+
+
+class DailyUsageOut(BaseModel):
+    """One point per UTC day, oldest first, zero-filled.
+
+    Zero-filled on the server so every client draws the same truthful line —
+    a series with gaps for quiet days invites a chart to interpolate across
+    them, which draws activity that never happened.
+    """
+
+    days: list[DailyUsagePoint]
+
+
 # --------------------------------------------------------------------------
 # Organization / usage
 # --------------------------------------------------------------------------
@@ -284,3 +410,53 @@ class UsageOut(BaseModel):
     period: str
     messages_used: int
     messages_limit: int
+
+
+# --------------------------------------------------------------------------
+# Billing (Phase 6)
+# --------------------------------------------------------------------------
+
+
+class CheckoutCreate(BaseModel):
+    """Which plan the caller wants to buy.
+
+    `PaidPlan`, not `PlanTier`. Free is not purchasable — it is the absence of a
+    subscription — so accepting it here would mean a runtime `if` and a 400,
+    where a narrowed type gives a 422 with a message naming the valid options
+    and no handler code at all. Make the wrong request unrepresentable.
+    """
+
+    plan: Literal["pro", "business"]
+
+
+class CheckoutOut(BaseModel):
+    """Where to send the browser. One field on purpose — a Checkout session id
+    is of no use to a client, and anything returned here is something a frontend
+    can start depending on."""
+
+    url: str
+
+
+class PortalOut(BaseModel):
+    url: str
+
+
+class SubscriptionOut(BaseModel):
+    """The org's billing state, as much as the browser needs and no more.
+
+    Note the absences, which are deliberate in the same way `WidgetConfigOut`'s
+    are: no `stripe_customer_id`, no `stripe_subscription_id`. Those are not
+    secrets, but publishing them invites a frontend to start calling Stripe
+    directly with them, and every id in a response is a coupling you did not
+    mean to create.
+
+    `status` and the two subscription fields are `None` for an org that has
+    never paid — the common case, and the one a client will forget to handle if
+    the types do not force it.
+    """
+
+    plan: PlanTier
+    status: str | None
+    cancel_at_period_end: bool
+    current_period_end: datetime | None
+    limits: dict[str, int]

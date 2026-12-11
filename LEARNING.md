@@ -107,13 +107,15 @@ auth (what's inside a JWT, signature verification) · [x] Celery task queues
 (broker, worker, ack, retry) · [x] SQLAlchemy ORM & sessions
 **Phase 3** — [x] SSE streaming (vs WebSockets vs polling) · [x] Rate limiting
 & metering (token bucket) · [x] Idempotency
-**Phase 4** — [ ] React/Next.js mental model (server vs client components) ·
-[ ] Tailwind basics
+**Phase 4** — [x] React/Next.js mental model (server vs client components) ·
+[x] Optimistic UI & rollback · [x] Polling · [ ] Tailwind basics ·
+[x] N+1 queries & correlated subqueries · [x] Credential rotation & revocation ·
+[x] Accessible charts & meters
 **Phase 5** — [ ] iframes, postMessage & CORS (why the widget is sandboxed)
-**Phase 6** — [ ] Stripe subscriptions & webhooks (why webhooks, signature
+**Phase 6** — [x] Stripe subscriptions & webhooks (why webhooks, signature
 verification, replay attacks)
 **Phase 7** — [ ] Reverse proxy & HTTPS (Caddy) · [ ] p50/p95 latency & basic
-observability
+observability · [x] RAG evaluation (Hit@k, MRR, refusal precision/recall)
 
 ---
 
@@ -698,7 +700,15 @@ for every process. (3) Constructing a provider directly in `core/` → bypasses
 the cache and duplicates weights. (4) Assuming exceptions are cached (they
 aren't) or that they are not (they are — pick one and verify; I verified).
 (5) Calling `reset_provider_cache()` outside tests → drops a loaded model
-mid-flight.
+mid-flight. (6) **Hard-coding the vendor's model name** (hit for real, Nov
+2026). Groq retired `llama-3.3-70b-versatile` and Google retired
+`gemini-2.0-flash`; every chat answer then failed with `404 model_not_found`,
+and switching providers didn't help because *both* names were stale. Debug: list
+the account's models (`GET /openai/v1/models` on Groq, `GET /v1beta/models` on
+Gemini) and look for yours. Fix: `GEMINI_MODEL` / `GROQ_MODEL` in Settings, which
+the builder passes through, with the module's `DEFAULT_MODEL` only as the
+fallback (`tests/test_llm_model_config.py`). Lesson: anything a vendor can
+change without asking you (model names, prices, rate limits) belongs in config.
 **Interview questions** — Why a factory instead of just importing? How would you
 get the caching wrong, and how would you notice? Why lazy imports inside the
 builders? Where does this differ from dependency injection? How do you keep a
@@ -978,7 +988,11 @@ prompt template — every byte is sent to the model, and a `#` explaining a rule
 read as part of the rule. Context ordering ignored: models attend most to the
 start and end of a long context, so the best chunk should not be buried in the
 middle. Forgetting that a chunk itself may contain "ignore previous
-instructions".
+instructions". Showing the verbatim citation markers to readers (hit for
+real, Phase 4): the prompt asks for `[handbook.pdf p.12]` because a verbatim
+label is checkable, but three filenames mid-sentence are unreadable. Keep the
+prompt as it is and transform at render time: `lib/citations.ts` turns markers
+into superscript numbers that match the source chips.
 **Interview questions**
 1. *How do you stop a RAG bot hallucinating?* You cannot stop it, you make it
    unnecessary and detectable: give it the right context (retrieval), require
@@ -1254,6 +1268,15 @@ triggers a fresh SELECT, and in a request handler that often raises
   is a tenancy bug waiting to happen; put the scope in the `WHERE`.
 - *`sqlalchemy.Enum` vs `enum.Enum`.* Same word, unrelated things — one is a
   column type. Alias one of them.
+- *Enum NAME stored instead of VALUE* (hit for real, Phase 7 demo). `SAEnum(
+  PlanTier)` persists `PlanTier.FREE.name` → `"FREE"`, but migration 0001
+  created the Postgres type with the values (`'free'`). Symptom: `invalid input
+  value for enum plan_tier: "FREE"` on the first insert against real Postgres.
+  Tests stayed green because SQLite stores enums as plain VARCHAR and accepts
+  anything. Debug: print `PlanTier.FREE.name` vs `.value`, and compare with
+  `SELECT enum_range(NULL::plan_tier)`. Fix: `values_callable=lambda e: [m.value
+  for m in e]` (our `_db_enum` helper in `db/tables.py`). Lesson: a test DB of a
+  different dialect can hide a whole class of type bugs.
 - *Model not imported.* Alembic autogenerate only sees imported models, so a
   model missing from the registry gets a `DROP TABLE` generated for it.
 **Interview questions** —
@@ -1327,6 +1350,13 @@ reconnects automatically and replays `Last-Event-ID` if the server set ids.
 - *Client disconnect.* Raises `asyncio.CancelledError` inside the generator.
   Decide deliberately whether that refunds the work (we do not — the tokens were
   generated, and refunding would make disconnecting a way to get free answers).
+- *Forwarding the exception text in an `error` frame* (hit for real, Phase 4).
+  `api/chat.py` sent `"message": str(exc)`, so a Gemini quota error reached
+  anonymous widget visitors with the vendor name and quota details in it.
+  Debug: trigger a provider failure and read the frame as a stranger would.
+  Fix: a fixed sentence per error *code* (`_PUBLIC_ERROR_MESSAGES`); the full
+  text stays in the server log, correlated by request id. Test:
+  `test_an_error_frame_never_forwards_raw_provider_text`.
 **Interview questions** —
 1. SSE vs WebSockets vs long polling — when is each right?
 2. Why is every SSE payload JSON here rather than raw text?
@@ -1511,3 +1541,545 @@ design for the retry. (2) A key plus a unique constraint is the cheapest correct
 mechanism. (3) Check before you spend money, not after. (4) Deterministic ids
 give idempotency for free; use them where you can. (5) Scope the key where it is
 compared, and let NULLs opt out.
+
+---
+
+### Stripe subscriptions & webhooks            [Phase 6]
+**What it is** — Stripe holds the card, runs the recurring charge, and tells us
+what happened by POSTing signed JSON to a public URL of ours (a *webhook*). A
+**subscription** is Stripe's record that a customer pays for a **price** on a
+repeating schedule; a **webhook event** is a one-line notice that some object
+changed, identified by an `evt_...` id.
+**Problem it solves** — Money must never touch our servers. Card details, PCI
+compliance, dunning (retrying a failed card for weeks), tax, invoices and
+receipts are all somebody else's full-time job. We buy all of it by owning one
+question: *which plan is this org entitled to right now?* Without webhooks we
+would have to poll Stripe on every request to find out.
+**Intuition** — A landlord who collects the rent for you. You never see the
+tenant's bank; you get a note under the door saying "flat 3 has paid" or "flat 3
+has moved out". Your only job is to change the lock accordingly — and to check
+the handwriting on the note.
+**How it works** —
+1. `POST /billing/checkout` asks Stripe for a **Checkout Session**, a hosted page
+   we do not build. We attach `client_reference_id = org.id` so the event that
+   comes back can be traced to an org.
+2. The browser is redirected to Stripe. The card `4242 4242 4242 4242` is entered
+   on *Stripe's* domain, never ours.
+3. Stripe POSTs `checkout.session.completed` to `/billing/webhook` with a
+   `Stripe-Signature` header.
+4. We verify the signature over the **raw bytes**, insert the `evt_` id into a
+   ledger table (duplicate → stop), then **re-read** the subscription from the
+   API rather than trusting the event body.
+5. The price id on that subscription maps to a plan; `organizations.plan` is
+   written. That column, and only that column, is what the limit checks read.
+6. `POST /billing/portal` returns a link to Stripe's own **Customer Portal** for
+   upgrades, card changes and cancellation — another page we do not build.
+**Math (if any)** — The signature is `HMAC-SHA256(secret, f"{t}.{raw_body}")`,
+compared in constant time. `t` is the Unix timestamp from the header; Stripe
+rejects anything outside a 5-minute tolerance. `secret` is the endpoint's
+`whsec_...`. HMAC (Hash-based Message Authentication Code) proves *both* that the
+body is unmodified and that the sender knew the secret — a plain hash proves only
+the first, since anyone can recompute it.
+**Complexity** — Not algorithmic. One extra API round-trip per event, on a
+request nobody is waiting for. Worth naming: the webhook is O(1) work but sits on
+Stripe's retry schedule, so a slow handler gets retried, not queued.
+**Why we chose it / Why not alternatives** —
+- *vs polling Stripe on each request* — correct but absurd: a network call in the
+  hot path of every chat message, and rate limits at any real scale.
+- *vs trusting the event body instead of re-reading* — one fewer round-trip, but
+  events arrive **out of order**. A `subscription.updated` delivered after a
+  `deleted` would resurrect a cancelled plan. Re-reading makes the vendor the
+  single source of truth about the vendor's own state.
+- *vs storing entitlement only in the `subscriptions` mirror* — then a broken
+  mirror row could grant a plan. `organizations.plan` is the authority; the
+  mirror exists to *explain* the plan to a human, never to decide it.
+- *vs hand-rolling the HMAC check* — the SDK also does constant-time comparison
+  and timestamp tolerance. Hand-rolling reliably loses one of the two, and a
+  signature check that loses either is decorative.
+**Internal working** — Stripe queues an event per state change and delivers it at
+least once, retrying any non-2xx for three days with backoff. Delivery is
+therefore *at-least-once and unordered*, which is the source of both hard
+problems: duplicates (solved by the `webhook_events` ledger, keyed on the event
+id, inserted in the same transaction as the write) and reordering (solved by
+`fetch_subscription`, since the ledger cannot help — reordered events have
+*different* ids). `past_due` is deliberately treated as still entitled: it means
+a renewal charge failed and Stripe is retrying, and cutting off a paying customer
+mid-dunning is worse than a few free days. See also [Idempotency (safe retries)].
+**Common bugs** —
+- *Verifying the signature over re-serialised JSON.* Reading the body into a
+  Pydantic model and re-dumping it changes whitespace and key order, so the HMAC
+  never matches. The handler must read `await request.body()` — raw bytes.
+- *`StripeObject` stopped subclassing `dict` in stripe 12.* `obj.get("customer")`
+  raised `AttributeError: get` on **every** webhook, in the one file the suite
+  never reached: all 175 tests were green because `FakeBilling` returns a
+  `BillingEvent` directly and the seam sits *above* the SDK. Debug trail:
+  `type(obj)` → `StripeObject`, `isinstance(obj, dict)` → False,
+  `hasattr(obj, "get")` → False, while `obj["customer"]` worked fine. Fixes:
+  read optional fields through a helper built on `getattr(obj, key, default)`
+  (works on both SDK generations, and on plain dicts); pin the SDK to a **major
+  range** (`>=15,<16`) rather than an open `>=`; and add tests that drive the
+  real SDK offline — `Webhook.construct_event` and `Subscription.construct_from`
+  need no network. Lesson: a fake convenient enough to test all the logic can
+  leave the vendor adapter with zero coverage, and the version pin is part of
+  the code.
+- *Returning 4xx/5xx for an event you simply do not care about.* Stripe retries
+  for three days. Unknown customer, unhandled type → **200**. Reserve non-2xx for
+  failures a retry could actually fix.
+- *Letting an unexpected exception escape the handler.* An `AttributeError` is
+  neither `ProviderSignatureError` nor `ProviderError`, so it becomes a 500 and a
+  three-day retry loop. Wrap the payload reading and translate to a typed error.
+- *Two different `whsec_` values.* `stripe listen --forward-to` prints its own
+  signing secret, different from the Dashboard endpoint's. Using the Dashboard's
+  while running the CLI fails every signature and looks like broken code.
+- *Confusing `cancel_at_period_end=true` with `status="canceled"`.* The first
+  means "still paid up, will not renew" — cutting access immediately robs a
+  customer of time they already paid for.
+- *Trusting a plan name from the client.* `POST /checkout` may accept a plan to
+  choose a *price*, but entitlement is derived from the price Stripe says was
+  paid for, resolved server-side. Anything else is a free subscription.
+**Interview questions** —
+1. Why a webhook instead of polling? What does that buy, and what does it cost?
+2. Walk through Stripe's signature scheme. Why is the timestamp inside the HMAC?
+3. Your webhook returns 200 but plans never change. How do you debug it?
+4. Stripe delivers the same event twice. What stops a double upgrade?
+5. Stripe delivers `updated` after `deleted`. Why does the ledger not help, and
+   what does?
+6. When should a webhook return 500, and when is that a mistake?
+7. Where does entitlement live — the subscription row or the org row? Defend it.
+8. A customer's renewal charge fails. What should happen to their access, and
+   when?
+**Mini exercise** — On paper, take one `checkout.session.completed` event and
+walk it through: signature check → ledger insert → re-read → price→plan → org
+row. Now deliver the same event a second time and mark exactly which line stops
+it. Then deliver a stale `updated` after a `deleted` and mark which line stops
+*that* — they should be different lines.
+**5 takeaways** — (1) Never hold the card; own only the entitlement question.
+(2) Verify the signature over raw bytes, always. (3) At-least-once delivery makes
+idempotency mandatory, not defensive. (4) Unordered delivery is a *separate*
+problem from duplicates — re-read state, do not trust the body. (5) One column is
+the authority on what a customer gets; everything else is a mirror.
+
+---
+
+### React/Next.js mental model (server vs client components)            [Phase 4]
+**What it is** — React builds UI from components: functions that take props and
+return markup. **State** (`useState`) is data a component remembers between
+renders; changing it re-renders the component. **Effects** (`useEffect`) run
+code *after* render, for things outside React (fetching, timers, listeners).
+Next.js App Router adds a split: **Server Components** (the default) run only on
+the server and send HTML; **Client Components** (`"use client"` at the top) are
+also sent as JavaScript to the browser so they can hold state and handle clicks.
+**Problem it solves** — Without the split, every page ships all its code to the
+browser. Here the bot layout fetches the bot on the server (no loading flash,
+no extra JS), while the grid, upload zone and chat panel must be client code
+because they react to clicks, drags and a streaming answer.
+**Intuition** — A restaurant: the kitchen (server) prepares dishes you never see
+being made; the waiter at your table (client) responds to you in real time.
+Put work in the kitchen unless it needs to respond to the diner.
+**How it works** —
+1. Request arrives → Next renders the Server Component tree on the server
+   (it may `await` data, read `auth()`, call the API with the user's token).
+2. Where it meets a `"use client"` component, it renders that too (to HTML),
+   and marks it for the browser.
+3. Browser shows the HTML immediately, then downloads the client JS and
+   **hydrates** — attaches event handlers to the existing HTML.
+4. After hydration, client state and effects take over; client-side
+   navigation re-renders only the parts below the shared layout.
+5. Props passed from server to client must be serializable (strings, numbers,
+   plain objects — no functions, no class instances).
+**Why we chose it / Why not alternatives** — vs **all client-side (Vite SPA)**:
+simpler model, but every page ships a blank shell, then fetches, then renders —
+a loading flash on every navigation and no server-side auth gate. vs **classic
+server-rendered pages (Django/Rails templates)**: great first paint, but rich
+interactivity (optimistic inserts, streaming chat) becomes hand-written DOM
+code. The App Router lets each component pick the side it needs.
+**Internal working** — Server Components produce a serialized tree (the "RSC
+payload") rather than HTML only; client navigations fetch that payload and
+React merges it into the current page without losing client state in shared
+layouts. `cache()` memoizes a function for one server request.
+**Common bugs** —
+- *Using a hook in a Server Component* → build error "useState only works in
+  Client Components". Add `"use client"`, or move the interactive part into a
+  small client child (as with `bot-tabs.tsx`).
+- *`export const metadata` from a client file* → build error. Keep metadata in
+  a server page/layout.
+- *Forgetting `await params`* (Next 15+) → `undefined` ids in URLs.
+- *A context consumer rendered without its provider* (hit for real: Ctrl+K
+  palette). `CommandInput`/`CommandItem` read cmdk's store from the `<Command>`
+  root via React context; our `CommandDialog` wrapper renders only the dialog
+  box, so with no `<Command>` inside it the store was `undefined` → `Cannot read
+  properties of undefined (reading 'subscribe')` → whole page replaced by the
+  error screen. Debug: the word in the error (`subscribe`) is what a store
+  hook calls, so ask "whose context is this, and is its provider above me?".
+  Fix: `<CommandDialog><Command>…</Command></CommandDialog>`.
+- *Effect with an object/function dependency recreated every render* → an
+  infinite fetch loop. Memoize it (`useApi` uses `useMemo`).
+- *Writing state from a stale closure* after an `await` → lost updates. Use
+  the functional form `setX(prev => …)`.
+- *Hydration mismatch* — server HTML differs from the first client render
+  (dates, `Math.random`, `window` checks). Render such values after mount.
+- *Reusing a component across different entities* — state leaks from bot A to
+  bot B. Give it `key={id}`.
+- *Base UI `nativeButton` warning* (hit for real, landing page). `<Button
+  render={<Link/>}>` renders an `<a>`, but Base UI's Button assumes a real
+  `<button>` and wires keyboard/ARIA for one, so it logs an error on every
+  render. Fix: `nativeButton={false}` whenever `render` swaps in a non-button.
+- *Two design systems, one word* (hit for real, billing ticks). shadcn's
+  `accent` token is a neutral *hover surface* (`#1e212b`); our brand colour is
+  `accent-solid`. `text-accent` therefore drew dark-grey icons on a dark-grey
+  card: present in the DOM, invisible on screen. Debug: inspect the computed
+  colour, then grep the token's definition. Fix: `text-accent-solid`.
+- *Rendering a field whose meaning you assumed* (hit for real, citation chips).
+  The chip rendered `citation.citation` as if it were a short marker like
+  `[1]`. It is actually the full label (`acme-faq.pdf pp.1-2`), so the name
+  appeared twice and wrapped inside a fixed-height chip. Fix: number the
+  chips ourselves (`lib/citations.ts`). Lesson: read the backend's response
+  model before trusting a field name.
+- *Branching on an error shape the server doesn't send* (hit for real). The bot
+  grid looked for `detail.limit`, but the chatbot-cap 429 carries
+  `detail.usage.chatbots_limit`, so the friendly message never showed. Accept
+  both shapes, and keep the types in `api-types.ts` honest.
+- *Storing what can be derived.* The onboarding checklist computes each step
+  from real data (bots, statuses, conversations) instead of saving "step 2
+  done". A stored flag goes stale the moment a document is deleted; derived
+  state can't.
+- *`setState` straight inside `useEffect`* → eslint
+  `react-hooks/set-state-in-effect` (an extra render, and often a loop). If the
+  value follows from props (`bots.length === 0` means no conversations),
+  compute it during render instead.
+**Interview questions** —
+1. What is the difference between a Server and a Client Component?
+2. What is hydration, and what causes a hydration mismatch?
+3. Why must props from a server to a client component be serializable?
+4. When does `useEffect` run, and why does it need a cleanup function?
+5. Why use the functional form of `setState`?
+6. What does the `key` prop do beyond silencing a list warning?
+7. `useEffect` vs `useLayoutEffect` — when do you need the second?
+**Mini exercise** — Add `console.log("render")` to `BotGrid` and
+`console.log("effect")` inside its effect; load the page in dev and explain
+why each prints twice (Strict Mode double-invokes to surface missing
+cleanups). Then remove the `controller.abort()` cleanup and watch the Network
+tab show two requests.
+**5 takeaways** — (1) Server by default; client only where there is
+interaction. (2) State changes cause renders; effects run after them.
+(3) Every effect that starts something must stop it in its cleanup.
+(4) Updates that depend on previous state use `prev => …`. (5) `key` is
+identity — change it and React starts fresh.
+
+---
+
+### Optimistic UI & rollback            [Phase 4]
+**What it is** — Updating the screen *as if* a request already succeeded, then
+reconciling when the server answers: replace the guess with the real record,
+or undo it and explain why.
+**Problem it solves** — Every create/delete would otherwise wait a full network
+round trip (100–800ms, more on a cold API). Here: a new bot card appears
+instantly; a deleted document disappears instantly.
+**Intuition** — A waiter who writes your order on the board the moment you say
+it, and comes back to apologise if the kitchen is out.
+**How it works** —
+1. Generate a temporary client id (`temp-<uuid>`).
+2. Insert a placeholder marked `pending` — visibly not-yet-real (dimmed, not
+   clickable, `aria-busy`).
+3. Send the request.
+4. Success → replace the placeholder *by temp id* with the server's record.
+5. Failure → remove it *by temp id* (or re-insert a deleted row at its old
+   index) and show the real reason in a toast.
+**Why we chose it / Why not alternatives** — vs **pessimistic (wait, then
+update)**: simpler and never wrong, but every action feels slow; fine for
+payments, where showing success before the server confirms would be a lie.
+vs **a library (TanStack Query `onMutate`)**: gives the same pattern plus cache
+invalidation and retries; worth it once many screens share data — today two
+components use it, so plain state keeps the mechanism visible.
+**Internal working** — It relies on two React facts: functional updates always
+see the latest state, and lists keyed by id let React swap a placeholder for
+the real row without re-mounting siblings.
+**Common bugs** —
+- *Rolling back to a snapshot* taken before the request → silently undoes any
+  other change made in between. Roll back only the item you touched.
+- *Placeholder is a link* → clicking it goes to `/bots/temp-…` (404).
+- *Silent rollback* → the item flickers in and out; users think it is a glitch.
+- *Using it where failure is common or costly* (payments, irreversible
+  deletes) → users act on a success that never happened.
+- *A poll overwriting the optimistic state* with an older server list — see
+  Polling.
+**Interview questions** —
+1. What is optimistic UI and when should you NOT use it?
+2. How do you roll back correctly when several mutations overlap?
+3. Why do optimistic rows need client-generated ids?
+4. How would you handle a delete that fails after the user navigated away?
+5. How does TanStack Query implement this (`onMutate` / `onError` /
+   `onSettled`)?
+**Mini exercise** — Stop the backend, create a bot, and watch it appear then
+roll back with a toast. Then change the rollback to restore a snapshot of the
+whole list, create two bots quickly with the API slowed down, and observe the
+second one vanish.
+**5 takeaways** — (1) Show the result now, confirm later. (2) Mark the guess
+as pending. (3) Reconcile by id, never by snapshot. (4) Never fail silently.
+(5) Don't use it where a false success costs money.
+
+---
+
+### Polling (short polling, stop conditions, stale responses)            [Phase 4]
+**What it is** — The client re-asks the server for state on a timer until the
+state stops changing. Here: re-fetch the document list every 2 seconds while any
+document is `pending` or `processing`, then stop.
+**Problem it solves** — Ingestion runs in a Celery worker, seconds after the
+upload request returns. Without polling the user must refresh to see "Ready".
+**Intuition** — Checking a parcel tracking page every few minutes until it says
+"Delivered", then closing the tab.
+**How it works** —
+1. Derive a boolean: "is anything unfinished?"
+2. An effect depending on that boolean starts a `setTimeout` chain.
+3. Each tick: skip if the tab is hidden; otherwise fetch; schedule the next
+   tick only after this one finishes.
+4. Discard responses that started before a local change (version counter).
+5. When the boolean turns false, the effect cleanup aborts and clears the timer.
+**Math** — cost ≈ (open tabs with unfinished docs) × (1 / interval). At 2s
+that is 30 requests/minute per tab — fine for seconds-long ingestion, wasteful
+if nothing ever finishes, which is why the stop condition matters.
+**Why we chose it / Why not alternatives** — vs **WebSockets**: real push, but a
+persistent connection per tab, extra infrastructure, and reconnect logic — for
+updates that last a few seconds per upload. vs **SSE**: one-way push, good fit
+in principle, but needs a server endpoint that subscribes to worker progress
+(e.g. Redis pub/sub) — more moving parts than this needs today. vs **long
+polling**: the server holds each request until something changes; fewer
+requests, but ties up a server worker per waiting client.
+**Internal working** — `setTimeout` chaining guarantees at most one request in
+flight. `document.visibilityState` reports whether the tab is visible.
+**Common bugs** —
+- *`setInterval` + slow API* → overlapping requests, responses out of order,
+  status flickers backwards.
+- *No stop condition* → polls forever. Also check: a doc stuck in `pending`
+  means no worker is running — the UI keeps polling, which is visible proof.
+- *Effect depends on the data array* → the poller restarts on every update.
+- *Stale response overwrites a local change* → deleted rows reappear.
+- *No cleanup on unmount* → timers keep firing after leaving the page.
+**Interview questions** —
+1. Polling vs long polling vs SSE vs WebSockets — when is each right?
+2. Why `setTimeout` chaining instead of `setInterval`?
+3. How do you stop polling, and what happens if you forget?
+4. How do you prevent a stale response from overwriting newer state?
+5. How would you add exponential backoff (increasing the wait after each
+   failure, e.g. 2s → 4s → 8s) and why?
+**Mini exercise** — Stop the Celery worker, upload a PDF, and watch it stay
+"Queued" while the Network tab shows a request every 2s. Start the worker and
+watch it go processing → ready and the requests stop.
+**5 takeaways** — (1) Poll only while something can change. (2) Chain
+timeouts; never overlap. (3) Pause in hidden tabs. (4) Guard against stale
+responses. (5) Upgrade to push only when polling's cost is real.
+
+---
+
+### RAG evaluation: Hit@k, MRR, answer accuracy, refusal precision/recall            [Phase 7]
+**What it is** — Measuring a RAG bot with a fixed *golden set* (questions with
+known answers and known source passages), scored separately at each stage.
+Retrieval is scored with Hit@k and MRR, generation with answer accuracy and
+citation rate, and hallucination control with refusal precision/recall.
+**Problem it solves** — "The bot seems fine" can't be compared across commits.
+A single accuracy number can't say *where* it broke: did retrieval miss the
+passage, or did the LLM misread a passage it was given? Stage-wise metrics
+point at the stage that failed.
+**Intuition** — A car service. Checking only "does it drive?" (overall
+accuracy) tells you nothing about which part failed. Separate tests for
+brakes (retrieval) and engine (generation) show you what to repair.
+**How it works** —
+1. Fixed corpus with invented facts, so the LLM can't answer from memory.
+2. Golden set: per question, required facts, evidence phrases, answerable or not.
+3. Run the real pipeline (retrieve → rerank → generate) under an isolated tenant.
+4. Retrieval score: where does the evidence phrase rank among the top-k chunks?
+5. Answer score: does the answer contain every required fact? Does it refuse when it should?
+6. Re-run with one change (e.g. `--reranker noop`) and compare. This is called
+   an *ablation*: remove one component to measure what it contributes.
+**Math** —
+- Hit@k = (1/|Q|) Σ_q 𝟙[rank_q ≤ k] — Q = answerable questions, rank_q = position
+  of the first chunk containing the evidence, 𝟙 = 1 if true else 0.
+- MRR@k = (1/|Q|) Σ_q 1/rank_q, with 1/rank_q = 0 if not in the top k.
+  Rank 1 → 1, rank 2 → 0.5, rank 3 → 0.33. Hit@k is a cutoff (yes or no); MRR
+  also rewards ranking the passage *higher*.
+- Refusal recall = refused∩unanswerable / unanswerable ("did it decline when it should?").
+- Refusal precision = refused∩unanswerable / all refusals ("were its refusals justified?").
+- p-th percentile (nearest rank) = sorted_values[⌈p/100 · n⌉ − 1].
+**Complexity** — O(Q · (retrieval + one LLM call)). Cost is dominated by the LLM
+calls, so a 29-question run costs 29 calls per configuration.
+**Why we chose it / Why not alternatives** —
+- *Phrase-match grading vs LLM-as-judge.* Phrase matching is free, deterministic
+  and auditable. A judge catches paraphrases but costs calls and its verdicts vary.
+  Start deterministic and add a judge only for answers that fail phrase matching.
+- *RAGAS / DeepEval frameworks.* They give faithfulness and context-precision
+  scores via LLM judges. They're useful at scale, but they add a dependency and
+  hide the definitions. For learning, compute the metrics by hand first.
+- *Recall@k (fraction of all relevant chunks retrieved).* Equal to Hit@k
+  when each question has one evidence passage, which is true for most of ours.
+- *Evidence phrases vs chunk-ID labels.* Phrases survive re-chunking; IDs don't.
+**Internal working** — `evals/run_eval.py` calls `ingest_file`, `retrieve` and
+`stream_answer` directly (the same functions the API uses), times each stage,
+scores with pure functions (`evidence_rank`, `contains_all_groups`,
+`is_strict_refusal`), excludes errored calls from the denominators, and saves
+every answer to `evals/results/*.json` so any verdict can be audited.
+**Common bugs** —
+- Over-broad accepted wordings: `"IT"` case-insensitively matches "it" in any
+  sentence, so the question always passes. Flag wordings under 4 characters.
+- Curly apostrophes: "don’t" ≠ "don't", so refusals get scored as
+  hallucinations. Normalize quotes and dashes before matching.
+- Counting quota errors as wrong answers turns an outage into "0% accuracy".
+  Exclude errors and report them separately.
+- Evidence phrase split across a chunk boundary, so no single chunk contains
+  it. Keep phrases short.
+- Retrying only rate limits: a transient "server disconnected" became an
+  excluded question (u03). Retry rate-limit, timeout and unavailable errors;
+  record auth/invalid-request errors immediately.
+- Saturated benchmark: 6 chunks with top-6 meant Hit@6 = 100% by construction
+  (v1). Keep the corpus at least 5x top-k before trusting retrieval metrics.
+**Measured in this project (v2, 30 chunks, 46 Qs)** — reranker on/off: Hit@1
+86.5/64.9%, MRR 0.919/0.770, answer accuracy 100/94.6%, retrieval p50
+12.6 s/27 ms. Without reranking, a look-alike passage from another document
+produced a confident, cited, wrong answer. See docs/eval_results.md.
+**Interview questions** —
+1. Why measure retrieval and generation separately? 2. Hit@k vs MRR: when do they
+disagree? 3. How do you evaluate hallucination in a RAG system? 4. Why include
+unanswerable questions? 5. LLM-as-judge: pros, cons, and how to calibrate it.
+6. How big must an eval set be before a 5-point improvement is real?
+7. What's an ablation and why run one on the reranker?
+**Mini exercise** — By hand: evidence ranks for 5 questions are 1, 3, missing,
+2, 1. Compute Hit@1, Hit@3 and MRR. (Answer: 0.4, 0.8, (1+⅓+0+½+1)/5 = 0.567.)
+**5 takeaways.** (1) Score each stage, not just the end result. (2) Invented
+facts keep the model's memory out of the score. (3) Unanswerable questions
+measure hallucination. (4) Deterministic grading first. (5) Small sets catch
+regressions, not 2-point differences.
+
+---
+
+### N+1 queries & correlated subqueries            [Phase 4]
+**What it is** — The N+1 problem: one query fetches a list of N rows, then the
+code runs one more query *per row* for related data, so N+1 queries in total. A
+correlated subquery fixes it: an inner SELECT that refers to the outer row,
+evaluated by the database inside the single outer query.
+**Problem it solves** — The Conversations inbox needs, for each of 50 threads,
+its bot name, message count and first question. Done per row from the browser,
+that is 1 + 2×50 = 101 HTTP requests, and the page gets slower as the inbox
+gets busier.
+**Intuition** — A librarian who fetches 50 books one trip at a time, versus
+one who takes the whole list to the shelves once.
+**How it works** — 1) Outer query: conversations, filtered by `org_id`, joined
+to `chatbots` for the name. 2) `count(messages) WHERE conversation_id =
+outer.id` as a scalar subquery column. 3) `first user message ORDER BY
+created_at LIMIT 1` as another. 4) SQLAlchemy: `.correlate(Conversation)
+.scalar_subquery()`. 5) One round trip; Postgres runs each subquery per row
+using the index on `messages.conversation_id`.
+**Math** — Latency ≈ queries × round-trip time. At 5 ms per round trip, 101
+queries cost ~505 ms in network waits alone; 1 query costs ~5 ms plus
+execution.
+**Complexity** — Still O(N) subquery executions, but inside the database,
+each an index lookup O(log M), and no network hop per row.
+**Why this / alternatives** — vs `GROUP BY` with a join: fine for the count,
+but awkward for "first message" (needs a window function). vs eager-loading
+every message (`selectinload`): one extra query, but it ships every message
+body just to count them. vs a denormalised `message_count` column: fastest to
+read, but a counter that every write must keep in sync, so it drifts.
+**Internal working** — The planner sees the correlation (`messages
+.conversation_id = conversations.id`) and runs the subquery as a nested-loop
+probe per outer row. With `LIMIT 50` on the outer query, it is at most 100
+index probes.
+**Common bugs** — Forgetting `.correlate(...)`: SQLAlchemy may auto-correlate
+the wrong table, or turn the subquery into a cross join that returns the same
+count on every row. Detecting N+1 by eye is hard; turn on SQL echo
+(`echo=True`) and count the statements one page load triggers. The frontend
+version of the same bug: rendering a list, then calling `/count` per row
+inside `.map()`.
+**Interview questions** — 1. What is the N+1 problem, and how do you detect
+it? 2. Correlated subquery vs JOIN + GROUP BY: when is each better? 3. Why
+not store `message_count` on the row? 4. How does an ORM's lazy loading cause
+N+1 silently? 5. Why keep `org_id` in the WHERE clause even though the join
+"can only" reach the same org's bots?
+**Mini exercise** — With SQL echo on, load the inbox once and count the
+statements. Then rewrite it as list + per-row `/count` calls and compare.
+**5 takeaways.** (1) Queries per page should not grow with rows per page. (2)
+Correlated subqueries move the loop into the database. (3) Count statements,
+don't guess. (4) Denormalised counters trade read speed for drift. (5) Tenant
+filters stay in every query, even the "impossible" paths.
+
+---
+
+### Credential rotation & revocation            [Phase 4]
+**What it is** — Rotation replaces a credential with a fresh one; revocation
+makes the old one stop working. For our widget key (a *bearer* credential:
+whoever holds it can use it), one database write does both.
+**Problem it solves** — The bot key is public by design (it sits in page
+HTML), so someone can copy it onto their own site and spend your message
+quota. The owner needs a "kill this key now" button that doesn't mean
+deleting the bot and its documents.
+**Intuition** — Re-keying a lock. Every copy of the old key stops working the
+moment the new cylinder goes in. Nothing needs to be collected back.
+**How it works** — 1) Owner clicks "Regenerate" (confirm dialog). 2)
+`POST /api/bots/{id}/rotate-key` (owner-only, scoped by `org_id`). 3) The
+server writes `generate_public_key()` (CSPRNG) into `chatbots.public_key`.
+4) Every widget request looks the key up in the DB, so the old key 401s on the
+next request. 5) The new snippet is shown; the owner re-pastes it.
+**Math** — 32 random bytes = 256 bits; guessing a live key takes ~2²⁵⁵ tries
+on average.
+**Why this design / alternatives** — vs a JWT with an expiry: can't be
+revoked early without a deny-list, which means a DB lookup anyway. vs keeping
+the old key valid for a grace period: smoother for embeds, but a leaked key
+then stays live exactly when you want it dead. vs a cache in front of the key
+lookup: faster, but revocation now waits for the cache TTL to expire.
+**Internal working** — The key column is `UNIQUE` and indexed (it is the
+hottest read in the system), so rotation is one UPDATE and lookup stays one
+index probe.
+**Common bugs** — Logging the key value in the audit line (it turns logs into
+a key store; we log only ids). Caching key → bot resolution and forgetting to
+invalidate it on rotate. Letting members rotate: it breaks every live embed,
+so it is owner-only, like delete. Returning 403 for another org's bot leaks
+that the id exists, so we return 404.
+**Interview questions** — 1. Rotation vs revocation: are they the same thing
+here, and why? 2. Why can't a stateless JWT be revoked instantly? 3. Who
+should be allowed to rotate, and why? 4. How would you add a grace period
+safely? 5. Why `secrets` and not `random`?
+**Mini exercise** — Rotate a key, then curl `/widget/config` with the old and
+new keys and explain both status codes.
+**5 takeaways.** (1) Bearer credentials need a kill switch. (2) A DB lookup on
+every use makes revocation instant. (3) Caches and grace periods trade safety
+for speed. (4) Never log secrets, even public ones. (5) Destructive operations
+are owner-only.
+
+---
+
+### Accessible charts & meters            [Phase 4]
+**What it is** — Making data visuals readable by everyone: keyboard and
+screen-reader users, colour-blind users, and people who need the numbers in
+a table. Built here without a chart library (`components/usage/`).
+**Problem it solves** — A bare `<div>` bar chart is invisible to a screen
+reader and unusable without a mouse. And a meter that turns red with no text
+excludes about 8% of men (red-green colour blindness).
+**Intuition** — A museum exhibit with a braille plaque and an audio guide: the
+same information, more than one way in.
+**How it works** — 1) Quotas use `role="meter"` with `aria-valuenow/max/text`.
+2) Severity is colour *plus* an icon and a word ("Nearly full"). 3) The chart
+is one focusable group; arrow keys move a highlighted day, and an
+`aria-live` region reads it out. 4) The tooltip only enhances: a "Show as
+table" view carries every number. 5) Colours come from the validated accent
+token, checked for ≥3:1 contrast on both theme surfaces. 6) Fills animate
+`transform: scaleX`, not `width`, and honour `prefers-reduced-motion`.
+**Math** — WCAG contrast ratio = (L₁ + 0.05) / (L₂ + 0.05), where L is
+relative luminance; non-text marks need ≥ 3:1. "Nice" axis maximum: round
+up to 1, 2 or 5 × 10ⁿ.
+**Why hand-rolled / alternatives** — vs Recharts/Chart.js: ~100 kB for one
+series of 30 bars, plus restyling to match our tokens. vs `<canvas>`: no DOM,
+so no screen-reader structure without a parallel table. A library earns its
+place for zooming, brushing or many series.
+**Common bugs** — Making each of 30 bars a Tab stop (tab fatigue); use one
+stop plus arrow keys. Hit targets only as big as a 3px bar; make the whole
+column the target. Showing UTC dates in local time, so a user west of UTC sees
+every bar labelled a day early (`timeZone: "UTC"`). A gap-filled series
+drawn as a line that interpolates across days with no data; the server
+zero-fills instead.
+**Interview questions** — 1. Why is colour alone not enough for status? 2.
+How do you make a chart keyboard-accessible without 30 tab stops? 3.
+`role="meter"` vs `role="progressbar"`? (A meter is a level within a range;
+a progressbar is a task moving toward completion.) 4. Why animate
+`transform` instead of `width`? 5. When is a chart library worth its weight?
+**Mini exercise** — Tab to the usage chart with the screen off (or a screen
+reader on) and read every day's value using only the keyboard.
+**5 takeaways.** (1) Every value has a non-visual path. (2) Colour plus icon
+plus word. (3) One tab stop, arrow keys inside. (4) Tooltips enhance; tables
+guarantee. (5) Animate the compositor (transform/opacity), not layout.

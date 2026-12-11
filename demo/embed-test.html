@@ -1,0 +1,135 @@
+<!doctype html>
+<!--
+  The "client site" from PLAN §Phase 5's done-when criterion:
+
+    > you paste the snippet into a plain HTML file and get a working chatbot on
+    > a "client site" you never touched.
+
+  This file is that test. It is deliberately crude — no build step, no
+  framework, no stylesheet worth the name — because the point is to prove the
+  widget works on a page that knows nothing about it. Anything sophisticated
+  here would be helping the widget pass its own exam.
+
+  It is also mildly HOSTILE on purpose. The CSS below contains the two rules
+  that break naive embeds:
+
+      button { width: 100%; ... }        <- would stretch our launcher
+      body   { font-family: cursive }    <- would leak into it
+
+  If the launcher still renders as a pill in the corner in the right typeface,
+  the shadow root and the iframe are doing their jobs.
+
+  ── How to run it ────────────────────────────────────────────────────────────
+
+  1. Start the API:            uvicorn app.main:app --reload    (from backend/)
+  2. Create a bot and copy its `public_key` from the dashboard, or:
+         python -m app.cli   (see backend/app/cli.py)
+  3. Put the key in the data-bot-key attribute at the bottom of this file.
+  4. Serve this file over HTTP — NOT by double-clicking it:
+
+         python -m http.server 5500 --directory demo
+
+     then open http://localhost:5500/embed-test.html
+
+  Why not file://? A `file://` page has the opaque origin "null", and `fetch`
+  from a null origin is blocked by CORS regardless of what the server allows.
+  Opening this file directly is the single most common way to conclude the
+  widget is broken when it is not.
+
+  ── Testing the domain allowlist ────────────────────────────────────────────
+
+  Leave `allowed_domains` empty and the widget works anywhere. Set it to
+  ["localhost"] in the bot's settings and this page keeps working while the same
+  file served from 127.0.0.1 does not — those are different hostnames to a
+  browser, which is a useful reminder of how literal the check is.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Northwind Supplies — Demo client site</title>
+    <style>
+      /* Deliberately hostile: see the comment at the top of this file. */
+      button {
+        width: 100%;
+        padding: 20px;
+        font-family: cursive;
+        background: #ffdd00;
+        border: 4px dashed #cc0000;
+      }
+      body {
+        font-family: Georgia, serif;
+        line-height: 1.7;
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem 8rem;
+        color: #24252a;
+        background: #fdfdfb;
+      }
+      header {
+        border-bottom: 2px solid #24252a;
+        margin-bottom: 2rem;
+      }
+      h1 {
+        margin-bottom: 0.25rem;
+      }
+      .tagline {
+        color: #6b6d76;
+        font-style: italic;
+      }
+      code {
+        background: #eeefe9;
+        padding: 0.15em 0.4em;
+        border-radius: 3px;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Northwind Supplies</h1>
+      <p class="tagline">A pretend company on a pretend website.</p>
+    </header>
+
+    <main>
+      <h2>About</h2>
+      <p>
+        This page exists to prove one thing: that a chatbot can be added to a
+        website by pasting a single line into its HTML, with no build step, no
+        npm install, and no cooperation from the page itself.
+      </p>
+
+      <h2>What to check</h2>
+      <ul>
+        <li>A chat pill appears in the bottom-right — not a full-width yellow
+          rectangle, which is what this page's CSS does to every other button.</li>
+        <li>The pill's typeface is the system UI font, not Georgia or cursive.</li>
+        <li>Clicking it opens the panel; <code>Esc</code> closes it.</li>
+        <li>Tab reaches the launcher and shows a visible focus ring.</li>
+        <li>An answer streams in token by token, with source chips underneath.</li>
+        <li>At 400px wide (device toolbar in devtools), the panel goes
+          full-screen and nothing on this page scrolls sideways.</li>
+      </ul>
+
+      <h2>The snippet</h2>
+      <p>
+        Everything below this paragraph is the entire integration. Note that it
+        contains no hostname of ours — the script derives the API base from its
+        own <code>src</code>.
+      </p>
+    </main>
+
+    <!--
+      THE SNIPPET. Replace the key with a real one from your dashboard.
+
+      `defer` so the script does not block the customer's page from rendering.
+      A widget that delays someone else's first paint is a widget that gets
+      removed.
+    -->
+    <script
+      src="http://localhost:8000/widget/loader.js"
+      data-bot-key="pk_replace_me_with_a_real_key"
+      defer
+    ></script>
+  </body>
+</html>

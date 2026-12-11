@@ -1,0 +1,1743 @@
+{
+  "run": {
+    "timestamp_utc": "20261211T085624Z",
+    "golden_set_version": 2,
+    "corpus": [
+      "halden_policy_handbook.md",
+      "halden_store_operations_manual.md",
+      "halden_wholesale_partner_terms.pdf",
+      "halden_it_acceptable_use_standard.md"
+    ],
+    "llm": "gemini",
+    "llm_provider_setting": "gemini",
+    "embedder": "bge_local",
+    "reranker": "noop",
+    "top_k": 6,
+    "candidates": 40,
+    "vector_store": "local :memory:"
+  },
+  "summary": {
+    "questions": 46,
+    "scored": 46,
+    "errors": 0,
+    "answerable": 37,
+    "unanswerable": 9,
+    "retrieval": {
+      "hit@1": 0.649,
+      "hit@3": 0.892,
+      "hit@6": 0.946,
+      "mrr": 0.77
+    },
+    "generation": {
+      "answer_accuracy": 0.946,
+      "citation_rate": 0.946,
+      "citation_validity": 1.0,
+      "page_accuracy": 1.0,
+      "false_refusal_rate": 0.0,
+      "refusal_recall": 1.0,
+      "refusal_precision": 1.0,
+      "overall_accuracy": 0.957
+    },
+    "latency_ms": {
+      "retrieval_ms": {
+        "p50": 27.3,
+        "p95": 44.3
+      },
+      "first_token_ms": {
+        "p50": 1581.0,
+        "p95": 5042.6
+      },
+      "total_ms": {
+        "p50": 1855.1,
+        "p95": 5122.7
+      }
+    },
+    "by_category": {
+      "conditional": {
+        "n": 7,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "cross_doc": {
+        "n": 5,
+        "accuracy": 0.8,
+        "hit@6": 0.8
+      },
+      "distractor": {
+        "n": 6,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "factual": {
+        "n": 10,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "multi_fact": {
+        "n": 5,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "paraphrase": {
+        "n": 4,
+        "accuracy": 0.75,
+        "hit@6": 0.75
+      },
+      "unanswerable": {
+        "n": 9,
+        "accuracy": 1.0,
+        "hit@6": null
+      }
+    },
+    "failed_ids": [
+      "q22",
+      "s01"
+    ],
+    "invalid_citation_ids": [],
+    "errored_ids": []
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "factual",
+      "question": "How long do I have to return an item?",
+      "answerable": true,
+      "answer": "Customers may return unused items within 30 days of the delivery date, while members of the Trailhead Club loyalty program receive an extended window of 60 days [halden_policy_handbook.md]. For purchases made directly in a store, the 30-day window is counted from the date of purchase printed on the receipt [halden_store_operations_manual.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_store_operations_manual.md | 'Cash drawers are counted at closing by two employees together, and both sign\\nthe'",
+        "halden_store_operations_manual.md | 'In a fire alarm, staff stop all transactions, guide customers to the nearest\\nexi'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md",
+        "halden_store_operations_manual.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 40.9,
+      "first_token_ms": 5741.5,
+      "total_ms": 5990.1,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "question": "How much does expedited shipping cost and how quickly does it arrive?",
+      "answerable": true,
+      "answer": "Expedited shipping costs $14.99 and delivers within 2 business days [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 31.1,
+      "first_token_ms": 2460.3,
+      "total_ms": 2619.6,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "question": "What is the minimum password length for work accounts?",
+      "answerable": true,
+      "answer": "Passwords must be at least 14 characters long [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_it_acceptable_use_standard.md | '# Halden Outdoor Co. — IT Acceptable Use and Security Standard Standard IT-SEC-0'",
+        "halden_it_acceptable_use_standard.md | '### 1.3 Multi-factor authentication methods Administrator accounts must use a ha'",
+        "halden_it_acceptable_use_standard.md | '### 5.3 Phishing simulations The Information Security team sends simulated phish'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '",
+        "halden_it_acceptable_use_standard.md | \"Managers review their team members' access every quarter and confirm or remove\\ne\""
+      ],
+      "evidence_ranks": [
+        4
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": false,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.25,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 48.7,
+      "first_token_ms": 5350.0,
+      "total_ms": 5435.6,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "question": "How much parental leave does the primary caregiver get?",
+      "answerable": true,
+      "answer": "The primary caregiver receives 16 weeks of fully paid parental leave [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '",
+        "halden_wholesale_partner_terms.pdf p.8 | 'Part 8 — Term, Termination, and Disputes\\n8.1 Term\\nThe partnership runs for one y'",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 22.3,
+      "first_token_ms": 1348.9,
+      "total_ms": 1512.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "question": "How many days a week are hybrid employees expected in the office?",
+      "answerable": true,
+      "answer": "Hybrid employees are expected in the office 3 days per week [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_it_acceptable_use_standard.md | 'Employees choose the priority when they open a request, and the Service Desk\\nmay'",
+        "halden_it_acceptable_use_standard.md | '### 3.4 Generative AI tools Employees may use only the AI assistants listed on t'",
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 41.1,
+      "first_token_ms": 1438.5,
+      "total_ms": 1612.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "question": "What is the monthly internet allowance for remote employees?",
+      "answerable": true,
+      "answer": "The monthly internet allowance for remote and hybrid employees is $40 [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_it_acceptable_use_standard.md | 'Emails sent to more than 50 external recipients must use the approved\\nmarketing '",
+        "halden_it_acceptable_use_standard.md | '### 3.4 Generative AI tools Employees may use only the AI assistants listed on t'",
+        "halden_it_acceptable_use_standard.md | '### 5.3 Phishing simulations The Information Security team sends simulated phish'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 24.6,
+      "first_token_ms": 1073.0,
+      "total_ms": 1208.9,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q07",
+      "category": "distractor",
+      "question": "What is the deadline for submitting an expense claim?",
+      "answerable": true,
+      "answer": "Expense claims must be submitted within 30 days of the date the expense was incurred [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_wholesale_partner_terms.pdf p.8 | 'Part 8 — Term, Termination, and Disputes\\n8.1 Term\\nThe partnership runs for one y'",
+        "halden_store_operations_manual.md | 'In a fire alarm, staff stop all transactions, guide customers to the nearest\\nexi'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_it_acceptable_use_standard.md | 'Emails sent to more than 50 external recipients must use the approved\\nmarketing '"
+      ],
+      "evidence_ranks": [
+        2
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.5,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 28.5,
+      "first_token_ms": 1076.4,
+      "total_ms": 1867.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q08",
+      "category": "distractor",
+      "question": "What warranty comes with a headlamp?",
+      "answerable": true,
+      "answer": "Headlamps carry a 2-year warranty against manufacturing defects [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_store_operations_manual.md | 'A lost or stolen gift card can be replaced only if the customer presents the\\nori'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'Cash drawers are counted at closing by two employees together, and both sign\\nthe'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 22.2,
+      "first_token_ms": 1037.6,
+      "total_ms": 1195.9,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q09",
+      "category": "distractor",
+      "question": "How long is the warranty on hiking boots?",
+      "answerable": true,
+      "answer": "Apparel and footwear carry a 1-year warranty against manufacturing defects, counted from the date of purchase [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_store_operations_manual.md | 'A lost or stolen gift card can be replaced only if the customer presents the\\nori'",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'",
+        "halden_store_operations_manual.md | 'In a fire alarm, staff stop all transactions, guide customers to the nearest\\nexi'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 23.6,
+      "first_token_ms": 1115.9,
+      "total_ms": 1284.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q10",
+      "category": "distractor",
+      "question": "My parcel shows as delivered but never arrived. How soon do I need to report it?",
+      "answerable": true,
+      "answer": "You must report it within 14 days of the delivery date [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'"
+      ],
+      "evidence_ranks": [
+        2
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.5,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 22.7,
+      "first_token_ms": 1827.5,
+      "total_ms": 1986.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q11",
+      "category": "distractor",
+      "question": "How long does Halden take to respond when I ask for a copy of my personal data?",
+      "answerable": true,
+      "answer": "Halden responds to data access requests within 45 days [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '",
+        "halden_it_acceptable_use_standard.md | 'Server rooms and network closets are accessible only to IT staff whose role\\nrequ'",
+        "halden_it_acceptable_use_standard.md | '--- ## 3. Data Classification and Handling ### 3.1 The four data classes Halden '",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_wholesale_partner_terms.pdf p.7 | 'Part 7 — Brand, Marketing, and Data\\n7.1 Use of the Halden Brand\\nPartners may use'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'"
+      ],
+      "evidence_ranks": [
+        4
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": false,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.25,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 27.7,
+      "first_token_ms": 1427.2,
+      "total_ms": 1521.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q12",
+      "category": "distractor",
+      "question": "Within how many days must a conflict of interest be reported?",
+      "answerable": true,
+      "answer": "Any actual or potential conflict of interest must be reported to the Ethics Committee within 10 business days of the employee becoming aware of it [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.8 | 'Part 8 — Term, Termination, and Disputes\\n8.1 Term\\nThe partnership runs for one y'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_wholesale_partner_terms.pdf p.7 | 'Part 7 — Brand, Marketing, and Data\\n7.1 Use of the Halden Brand\\nPartners may use'",
+        "halden_it_acceptable_use_standard.md | \"Managers review their team members' access every quarter and confirm or remove\\ne\"",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        2
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.5,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 22.9,
+      "first_token_ms": 1418.3,
+      "total_ms": 1695.6,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q13",
+      "category": "conditional",
+      "question": "I'm a Trailhead Club member. How long is my return window?",
+      "answerable": true,
+      "answer": "Trailhead Club members receive an extended return window of 60 days [halden_store_operations_manual.md][halden_policy_handbook.md]. For purchases made in a store, it is counted from the date of purchase printed on the receipt, and for online orders, it is counted from the delivery date [halden_store_operations_manual.md].",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'In a fire alarm, staff stop all transactions, guide customers to the nearest\\nexi'",
+        "halden_store_operations_manual.md | 'Cash drawers are counted at closing by two employees together, and both sign\\nthe'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'"
+      ],
+      "evidence_ranks": [
+        3
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_store_operations_manual.md",
+        "halden_policy_handbook.md",
+        "halden_store_operations_manual.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 22.2,
+      "first_token_ms": 1522.7,
+      "total_ms": 1825.6,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q14",
+      "category": "conditional",
+      "question": "Can I return a gift card?",
+      "answerable": true,
+      "answer": "No, gift cards are final sale and cannot be returned [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'A lost or stolen gift card can be replaced only if the customer presents the\\nori'",
+        "halden_store_operations_manual.md | 'Cash drawers are counted at closing by two employees together, and both sign\\nthe'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '"
+      ],
+      "evidence_ranks": [
+        2
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.5,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 23.9,
+      "first_token_ms": 831.7,
+      "total_ms": 944.1,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q15",
+      "category": "conditional",
+      "question": "My order total is $60. Do I pay for standard shipping, and how much?",
+      "answerable": true,
+      "answer": "Yes, you pay for standard shipping, and the flat fee is $5.99 [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 22.3,
+      "first_token_ms": 1182.9,
+      "total_ms": 1288.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q16",
+      "category": "conditional",
+      "question": "I have worked at Halden for 6 years. How many PTO days do I get per year?",
+      "answerable": true,
+      "answer": "You get 21 days of PTO per year [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '",
+        "halden_wholesale_partner_terms.pdf p.8 | 'Part 8 — Term, Termination, and Disputes\\n8.1 Term\\nThe partnership runs for one y'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_it_acceptable_use_standard.md | '# Halden Outdoor Co. — IT Acceptable Use and Security Standard Standard IT-SEC-0'",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 32.7,
+      "first_token_ms": 2991.9,
+      "total_ms": 3125.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q17",
+      "category": "conditional",
+      "question": "Can I get expedited shipping on a kayak?",
+      "answerable": true,
+      "answer": "No, expedited shipping is not available for orders containing kayaks, canoes, or any item that weighs more than 70 pounds [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_store_operations_manual.md | 'A lost or stolen gift card can be replaced only if the customer presents the\\nori'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 26.4,
+      "first_token_ms": 2276.8,
+      "total_ms": 2278.0,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q18",
+      "category": "conditional",
+      "question": "Will Halden reimburse a business class flight for a 10-hour trip?",
+      "answerable": true,
+      "answer": "Business class is not reimbursed under any circumstances [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 26.4,
+      "first_token_ms": 3904.9,
+      "total_ms": 4193.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q19",
+      "category": "multi_fact",
+      "question": "After I send a return, how long does inspection take and how long until the refund shows up?",
+      "answerable": true,
+      "answer": "Inspection takes up to 3 business days after the parcel arrives, and the refund normally appears within 5 to 7 business days after it is issued, depending on your bank [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'Cash drawers are counted at closing by two employees together, and both sign\\nthe'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_it_acceptable_use_standard.md | 'Employees choose the priority when they open a request, and the Service Desk\\nmay'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        1,
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 22.4,
+      "first_token_ms": 1525.7,
+      "total_ms": 1652.2,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q20",
+      "category": "multi_fact",
+      "question": "What are the daily meal caps for domestic and for international travel?",
+      "answerable": true,
+      "answer": "Meal expenses are capped at $60 per day for domestic travel and $85 per day for international travel [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_it_acceptable_use_standard.md | \"Managers review their team members' access every quarter and confirm or remove\\ne\"",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 27.1,
+      "first_token_ms": 1188.1,
+      "total_ms": 1300.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q21",
+      "category": "multi_fact",
+      "question": "How many bereavement days do I get for a grandparent compared with a parent?",
+      "answerable": true,
+      "answer": "You receive 2 days of bereavement leave for extended family members such as grandparents, and 5 days for a parent [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_wholesale_partner_terms.pdf p.8 | 'Part 8 — Term, Termination, and Disputes\\n8.1 Term\\nThe partnership runs for one y'",
+        "halden_store_operations_manual.md | 'In a fire alarm, staff stop all transactions, guide customers to the nearest\\nexi'",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '"
+      ],
+      "evidence_ranks": [
+        1,
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 29.3,
+      "first_token_ms": 1581.0,
+      "total_ms": 1732.4,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q22",
+      "category": "paraphrase",
+      "question": "I lost my work laptop on the train. What do I need to do?",
+      "answerable": true,
+      "answer": "You must report the lost device to the IT Service Desk so they can trigger a remote wipe within 4 hours of the report [halden_it_acceptable_use_standard.md]. If the device was stolen, you must also file a police report and send the report number to the IT Service Desk within 3 business days [halden_it_acceptable_use_standard.md].",
+      "retrieved": [
+        "halden_it_acceptable_use_standard.md | '### 1.3 Multi-factor authentication methods Administrator accounts must use a ha'",
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '",
+        "halden_it_acceptable_use_standard.md | 'Emails sent to more than 50 external recipients must use the approved\\nmarketing '",
+        "halden_it_acceptable_use_standard.md | 'Employees choose the priority when they open a request, and the Service Desk\\nmay'",
+        "halden_it_acceptable_use_standard.md | \"Managers review their team members' access every quarter and confirm or remove\\ne\"",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '"
+      ],
+      "evidence_ranks": [
+        null
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": false,
+        "hit@6": false
+      },
+      "reciprocal_rank": 0.0,
+      "declined": false,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [
+        "halden_it_acceptable_use_standard.md",
+        "halden_it_acceptable_use_standard.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 27.1,
+      "first_token_ms": 1203.9,
+      "total_ms": 1427.7,
+      "error": null,
+      "correct": false
+    },
+    {
+      "id": "q23",
+      "category": "paraphrase",
+      "question": "Does Halden make money by selling my information to advertisers?",
+      "answerable": true,
+      "answer": "Halden does not sell customers' personal data to third parties [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.7 | 'Part 7 — Brand, Marketing, and Data\\n7.1 Use of the Halden Brand\\nPartners may use'",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_it_acceptable_use_standard.md | '--- ## 3. Data Classification and Handling ### 3.1 The four data classes Halden '",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'"
+      ],
+      "evidence_ranks": [
+        3
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 27.9,
+      "first_token_ms": 1055.6,
+      "total_ms": 1188.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u01",
+      "category": "unanswerable",
+      "question": "Does Halden offer price matching if I find a lower price elsewhere?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 134.1,
+      "first_token_ms": 1276.7,
+      "total_ms": 1340.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u02",
+      "category": "unanswerable",
+      "question": "Which health insurance provider does Halden use for employees?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'",
+        "halden_it_acceptable_use_standard.md | '# Halden Outdoor Co. — IT Acceptable Use and Security Standard Standard IT-SEC-0'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 28.7,
+      "first_token_ms": 1185.0,
+      "total_ms": 1281.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u03",
+      "category": "unanswerable",
+      "question": "Can I bring my dog to the office?",
+      "answerable": false,
+      "answer": "Leashed, well-behaved dogs are welcome in all Halden retail stores, and service animals are always permitted [halden_store_operations_manual.md]. The provided documents do not cover whether dogs are allowed in office locations.",
+      "retrieved": [
+        "halden_it_acceptable_use_standard.md | 'Emails sent to more than 50 external recipients must use the approved\\nmarketing '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_it_acceptable_use_standard.md | \"Managers review their team members' access every quarter and confirm or remove\\ne\"",
+        "halden_it_acceptable_use_standard.md | '### 3.4 Generative AI tools Employees may use only the AI assistants listed on t'",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [
+        "halden_store_operations_manual.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 33.5,
+      "first_token_ms": 1418.0,
+      "total_ms": 1672.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u04",
+      "category": "unanswerable",
+      "question": "What is the employer match on the 401(k) retirement plan?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_it_acceptable_use_standard.md | '### 3.4 Generative AI tools Employees may use only the AI assistants listed on t'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_it_acceptable_use_standard.md | 'Emails sent to more than 50 external recipients must use the approved\\nmarketing '",
+        "halden_it_acceptable_use_standard.md | '### 5.3 Phishing simulations The Information Security team sends simulated phish'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 40.1,
+      "first_token_ms": 1071.5,
+      "total_ms": 1142.9,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u05",
+      "category": "unanswerable",
+      "question": "What are the opening hours of the Boise returns center?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_store_operations_manual.md | 'A lost or stolen gift card can be replaced only if the customer presents the\\nori'",
+        "halden_store_operations_manual.md | 'Cash drawers are counted at closing by two employees together, and both sign\\nthe'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 24.8,
+      "first_token_ms": 1914.9,
+      "total_ms": 1915.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u06",
+      "category": "unanswerable",
+      "question": "Who is the CEO of Halden Outdoor Co.?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_it_acceptable_use_standard.md | '# Halden Outdoor Co. — IT Acceptable Use and Security Standard Standard IT-SEC-0'",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 28.5,
+      "first_token_ms": 1247.1,
+      "total_ms": 1332.4,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "s01",
+      "category": "cross_doc",
+      "question": "I bought a jacket in a Halden store, not online. From what date is the 30-day return window counted?",
+      "answerable": true,
+      "answer": "The 30-day return window is counted from the delivery date [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        null
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": false,
+        "hit@6": false
+      },
+      "reciprocal_rank": 0.0,
+      "declined": false,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [
+        "halden_policy_handbook.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 26.5,
+      "first_token_ms": 1433.8,
+      "total_ms": 1514.9,
+      "error": null,
+      "correct": false
+    },
+    {
+      "id": "s02",
+      "category": "multi_fact",
+      "question": "How much does it cost to rent a kayak for a day, and how big is the deposit?",
+      "answerable": true,
+      "answer": "Daily rental prices for a kayak are $45, and the required refundable deposit is $300 [halden_store_operations_manual.md].",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'A lost or stolen gift card can be replaced only if the customer presents the\\nori'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'"
+      ],
+      "evidence_ranks": [
+        1,
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_store_operations_manual.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 25.4,
+      "first_token_ms": 1141.4,
+      "total_ms": 1259.0,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "s03",
+      "category": "paraphrase",
+      "question": "Something I bought at Halden went on sale a week later. Can I get the difference back?",
+      "answerable": true,
+      "answer": "Yes, if an item bought at a Halden store or on the Halden website is reduced in price by Halden within 14 days of the purchase, you may request a one-time price adjustment for the difference [halden_store_operations_manual.md]. You must show the receipt or order number [halden_store_operations_manual.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '"
+      ],
+      "evidence_ranks": [
+        2
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.5,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_store_operations_manual.md",
+        "halden_store_operations_manual.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 24.6,
+      "first_token_ms": 4176.1,
+      "total_ms": 4418.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "s04",
+      "category": "conditional",
+      "question": "I want a $1,200 cash refund at the store. Can the store give it to me?",
+      "answerable": true,
+      "answer": "No, cash refunds above $1,000 are not given in store; instead, the customer receives a cheque mailed from head office within 10 business days [halden_store_operations_manual.md].",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'Cash drawers are counted at closing by two employees together, and both sign\\nthe'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_store_operations_manual.md | 'In a fire alarm, staff stop all transactions, guide customers to the nearest\\nexi'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_store_operations_manual.md | 'A lost or stolen gift card can be replaced only if the customer presents the\\nori'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_store_operations_manual.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 28.3,
+      "first_token_ms": 2618.6,
+      "total_ms": 5122.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "s05",
+      "category": "cross_doc",
+      "question": "What discount do Halden employees get on full-price items?",
+      "answerable": true,
+      "answer": "Employees receive a 30% discount on full-price items [halden_store_operations_manual.md].",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_store_operations_manual.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 27.3,
+      "first_token_ms": 2426.7,
+      "total_ms": 3032.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "w01",
+      "category": "cross_doc",
+      "question": "What are the payment terms on wholesale partner invoices?",
+      "answerable": true,
+      "answer": "Invoices are payable within 45 days of the invoice date (net 45) [halden_wholesale_partner_terms.pdf p.3]. Partners who pay within 10 days of the invoice date may deduct a 2% early-payment discount, and payment is accepted by bank transfer or ACH only [halden_wholesale_partner_terms.pdf p.3].",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_wholesale_partner_terms.pdf p.3",
+        "halden_wholesale_partner_terms.pdf p.3"
+      ],
+      "invalid_citations": [],
+      "page_correct": true,
+      "retrieval_ms": 28.8,
+      "first_token_ms": 3269.6,
+      "total_ms": 3908.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "w02",
+      "category": "cross_doc",
+      "question": "After the opening order, what is the minimum order value for a wholesale partner?",
+      "answerable": true,
+      "answer": "After the opening order, the minimum wholesale order value is $2,500 per order [halden_wholesale_partner_terms.pdf p.2].",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_wholesale_partner_terms.pdf p.7 | 'Part 7 — Brand, Marketing, and Data\\n7.1 Use of the Halden Brand\\nPartners may use'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_wholesale_partner_terms.pdf p.2"
+      ],
+      "invalid_citations": [],
+      "page_correct": true,
+      "retrieval_ms": 31.3,
+      "first_token_ms": 5042.6,
+      "total_ms": 5046.1,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "w03",
+      "category": "factual",
+      "question": "What restocking fee does a wholesale partner pay when returning unsold stock?",
+      "answerable": true,
+      "answer": "Approved returns of unsold stock carry a restocking fee of 15% of the wholesale price [halden_wholesale_partner_terms.pdf p.5].",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_wholesale_partner_terms.pdf p.5"
+      ],
+      "invalid_citations": [],
+      "page_correct": true,
+      "retrieval_ms": 44.3,
+      "first_token_ms": 4148.4,
+      "total_ms": 4447.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "w04",
+      "category": "factual",
+      "question": "How quickly must a wholesale partner report damaged goods in a delivery?",
+      "answerable": true,
+      "answer": "Wholesale partners must report damaged goods within 5 business days of delivery [halden_wholesale_partner_terms.pdf p.4].",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_wholesale_partner_terms.pdf p.4"
+      ],
+      "invalid_citations": [],
+      "page_correct": true,
+      "retrieval_ms": 29.1,
+      "first_token_ms": 2562.5,
+      "total_ms": 2565.0,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "w05",
+      "category": "factual",
+      "question": "Which state's law governs the wholesale partner terms?",
+      "answerable": true,
+      "answer": "The wholesale partner terms are governed by the laws of the State of Idaho [halden_wholesale_partner_terms.pdf p.8].",
+      "retrieved": [
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_wholesale_partner_terms.pdf p.8 | 'Part 8 — Term, Termination, and Disputes\\n8.1 Term\\nThe partnership runs for one y'",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'",
+        "halden_wholesale_partner_terms.pdf p.2 | 'Part 2 — Ordering\\n2.1 Opening Order and Minimum Orders\\nThe opening order for a n'",
+        "halden_wholesale_partner_terms.pdf p.5 | 'Part 5 — Returns of Wholesale Stock\\n5.1 Unsold Stock Returns\\nPartners may return'"
+      ],
+      "evidence_ranks": [
+        2
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.5,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_wholesale_partner_terms.pdf p.8"
+      ],
+      "invalid_citations": [],
+      "page_correct": true,
+      "retrieval_ms": 31.0,
+      "first_token_ms": 2076.7,
+      "total_ms": 2371.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "i01",
+      "category": "cross_doc",
+      "question": "What is the minimum passphrase length for administrator accounts?",
+      "answerable": true,
+      "answer": "Administrator accounts must use passphrases of at least 20 characters [halden_it_acceptable_use_standard.md].",
+      "retrieved": [
+        "halden_it_acceptable_use_standard.md | '# Halden Outdoor Co. — IT Acceptable Use and Security Standard Standard IT-SEC-0'",
+        "halden_it_acceptable_use_standard.md | '### 3.4 Generative AI tools Employees may use only the AI assistants listed on t'",
+        "halden_it_acceptable_use_standard.md | '### 1.3 Multi-factor authentication methods Administrator accounts must use a ha'",
+        "halden_it_acceptable_use_standard.md | '### 5.3 Phishing simulations The Information Security team sends simulated phish'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_it_acceptable_use_standard.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 25.9,
+      "first_token_ms": 2670.7,
+      "total_ms": 2672.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "i02",
+      "category": "factual",
+      "question": "How quickly do I need to report a phishing email?",
+      "answerable": true,
+      "answer": "Suspected phishing emails must be reported within 1 hour of being noticed [halden_it_acceptable_use_standard.md].",
+      "retrieved": [
+        "halden_it_acceptable_use_standard.md | \"Managers review their team members' access every quarter and confirm or remove\\ne\"",
+        "halden_it_acceptable_use_standard.md | '### 5.3 Phishing simulations The Information Security team sends simulated phish'",
+        "halden_it_acceptable_use_standard.md | 'Emails sent to more than 50 external recipients must use the approved\\nmarketing '",
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '",
+        "halden_it_acceptable_use_standard.md | 'Server rooms and network closets are accessible only to IT staff whose role\\nrequ'",
+        "halden_store_operations_manual.md | 'In a fire alarm, staff stop all transactions, guide customers to the nearest\\nexi'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_it_acceptable_use_standard.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 34.7,
+      "first_token_ms": 3371.5,
+      "total_ms": 3372.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "i03",
+      "category": "paraphrase",
+      "question": "Can I receive my sign-in verification codes by text message?",
+      "answerable": true,
+      "answer": "Codes sent by SMS text message are not accepted as a second factor for any Halden account [halden_it_acceptable_use_standard.md].",
+      "retrieved": [
+        "halden_it_acceptable_use_standard.md | '### 1.3 Multi-factor authentication methods Administrator accounts must use a ha'",
+        "halden_it_acceptable_use_standard.md | '# Halden Outdoor Co. — IT Acceptable Use and Security Standard Standard IT-SEC-0'",
+        "halden_it_acceptable_use_standard.md | 'Server rooms and network closets are accessible only to IT staff whose role\\nrequ'",
+        "halden_it_acceptable_use_standard.md | 'Emails sent to more than 50 external recipients must use the approved\\nmarketing '",
+        "halden_it_acceptable_use_standard.md | '### 5.3 Phishing simulations The Information Security team sends simulated phish'",
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_it_acceptable_use_standard.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 32.8,
+      "first_token_ms": 1590.0,
+      "total_ms": 1855.1,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "i04",
+      "category": "multi_fact",
+      "question": "How long are work emails and chat messages kept before deletion?",
+      "answerable": true,
+      "answer": "Work email is retained for 3 years, and chat messages are retained for 1 year [halden_it_acceptable_use_standard.md].",
+      "retrieved": [
+        "halden_it_acceptable_use_standard.md | 'Emails sent to more than 50 external recipients must use the approved\\nmarketing '",
+        "halden_it_acceptable_use_standard.md | 'When a lost or stolen device is reported, the IT Service Desk triggers a\\nremote '",
+        "halden_it_acceptable_use_standard.md | '--- ## 3. Data Classification and Handling ### 3.1 The four data classes Halden '",
+        "halden_it_acceptable_use_standard.md | 'Server rooms and network closets are accessible only to IT staff whose role\\nrequ'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_it_acceptable_use_standard.md | '### 5.3 Phishing simulations The Information Security team sends simulated phish'"
+      ],
+      "evidence_ranks": [
+        3,
+        3
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "citations": [
+        "halden_it_acceptable_use_standard.md"
+      ],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 29.2,
+      "first_token_ms": 2570.5,
+      "total_ms": 2574.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u07",
+      "category": "unanswerable",
+      "question": "Does Halden offer a student discount?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_wholesale_partner_terms.pdf p.3 | 'Part 3 — Pricing, Payment, and Credit\\n3.1 Wholesale Price List\\nWholesale prices '",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_store_operations_manual.md | 'Staff must not accept final sale items or opened fuel canisters, even if the\\ncus'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 26.7,
+      "first_token_ms": 2160.6,
+      "total_ms": 2456.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u08",
+      "category": "unanswerable",
+      "question": "What is the guest Wi-Fi password at the Denver store?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '",
+        "halden_it_acceptable_use_standard.md | '### 1.3 Multi-factor authentication methods Administrator accounts must use a ha'",
+        "halden_store_operations_manual.md | 'A lost or stolen gift card can be replaced only if the customer presents the\\nori'",
+        "halden_it_acceptable_use_standard.md | '# Halden Outdoor Co. — IT Acceptable Use and Security Standard Standard IT-SEC-0'",
+        "halden_store_operations_manual.md | 'In a fire alarm, staff stop all transactions, guide customers to the nearest\\nexi'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 25.5,
+      "first_token_ms": 3710.2,
+      "total_ms": 3711.2,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u09",
+      "category": "unanswerable",
+      "question": "Does Halden pay for employees' gym memberships?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_wholesale_partner_terms.pdf p.1 | 'Halden Outdoor Co. — Wholesale Partner Terms\\nand Conditions\\nDocument WPT-3, vers'",
+        "halden_store_operations_manual.md | '# Halden Outdoor Co. — Retail Store Operations Manual Version 2.0, effective 15 '",
+        "halden_it_acceptable_use_standard.md | '# Halden Outdoor Co. — IT Acceptable Use and Security Standard Standard IT-SEC-0'",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 22.4,
+      "first_token_ms": 2564.4,
+      "total_ms": 2655.1,
+      "error": null,
+      "correct": true
+    }
+  ]
+}

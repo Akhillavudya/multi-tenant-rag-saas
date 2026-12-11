@@ -56,6 +56,20 @@ dependencies = [
     # Async client for Ollama; also what FastAPI's TestClient uses under the
     # hood, so it is a runtime dep rather than dev-only.
     "httpx>=0.27.0",
+
+    # --- Billing (Phase 6) ---
+    # Imported ONLY inside app/providers/billing/ — Hard Rule #2. Brings the
+    # webhook signature verification (`stripe.Webhook.construct_event`), which
+    # is the one piece of this that must not be hand-rolled: it does constant-
+    # time HMAC comparison AND timestamp tolerance, and getting either wrong
+    # makes the signature decorative.
+    #
+    # Pinned to a major range because the SDK's object model is not stable
+    # across majors: `StripeObject` subclassed `dict` up to stripe 11 and stopped
+    # in 12, so `.get()` on a webhook object became an AttributeError. 15.x is
+    # the only line this provider has actually been run against — see
+    # tests/test_stripe_provider.py, which exercises it through the real SDK.
+    "stripe>=15.0.0,<16.0.0",
 ]
 
 [project.optional-dependencies]
@@ -74,6 +88,14 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+# The widget's static assets are data files inside a package, not Python
+# modules, so setuptools does not pick them up by default. Without this an
+# editable install works (it reads from the source tree) and a real build
+# silently ships a backend whose /widget/loader.js returns 500 — a failure that
+# only appears after deploying.
+[tool.setuptools.package-data]
+"app.widget" = ["*.js", "*.css", "*.html"]
 
 [tool.black]
 line-length = 88

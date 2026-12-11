@@ -1,0 +1,97 @@
+{
+  "run": {
+    "timestamp_utc": "20261211T085824Z",
+    "golden_set_version": 2,
+    "corpus": [
+      "halden_policy_handbook.md",
+      "halden_store_operations_manual.md",
+      "halden_wholesale_partner_terms.pdf",
+      "halden_it_acceptable_use_standard.md"
+    ],
+    "llm": "gemini",
+    "llm_provider_setting": "gemini",
+    "embedder": "bge_local",
+    "reranker": "bge_local",
+    "top_k": 6,
+    "candidates": 40,
+    "vector_store": "local :memory:"
+  },
+  "summary": {
+    "questions": 1,
+    "scored": 1,
+    "errors": 0,
+    "answerable": 0,
+    "unanswerable": 1,
+    "retrieval": {
+      "hit@1": null,
+      "hit@3": null,
+      "hit@6": null,
+      "mrr": null
+    },
+    "generation": {
+      "answer_accuracy": null,
+      "citation_rate": null,
+      "citation_validity": null,
+      "page_accuracy": null,
+      "false_refusal_rate": null,
+      "refusal_recall": 1.0,
+      "refusal_precision": 1.0,
+      "overall_accuracy": 1.0
+    },
+    "latency_ms": {
+      "retrieval_ms": {
+        "p50": 24356.6,
+        "p95": 24356.6
+      },
+      "first_token_ms": {
+        "p50": 28432.2,
+        "p95": 28432.2
+      },
+      "total_ms": {
+        "p50": 28435.1,
+        "p95": 28435.1
+      }
+    },
+    "by_category": {
+      "unanswerable": {
+        "n": 1,
+        "accuracy": 1.0,
+        "hit@6": null
+      }
+    },
+    "failed_ids": [],
+    "invalid_citation_ids": [],
+    "errored_ids": []
+  },
+  "results": [
+    {
+      "id": "u03",
+      "category": "unanswerable",
+      "question": "Can I bring my dog to the office?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_store_operations_manual.md | 'The standard repair turnaround is 10 business days. Zipper replacements cost a\\nf'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_wholesale_partner_terms.pdf p.6 | 'Part 6 — Warranty Support\\n6.1 First-Line Warranty Handling\\nPartners are the firs'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_it_acceptable_use_standard.md | '### 5.3 Phishing simulations The Information Security team sends simulated phish'",
+        "halden_wholesale_partner_terms.pdf p.4 | 'Part 4 — Shipping and Receiving\\n4.1 Freight\\nHalden pays outbound freight on whol'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "citations": [],
+      "invalid_citations": [],
+      "page_correct": null,
+      "retrieval_ms": 24356.6,
+      "first_token_ms": 28432.2,
+      "total_ms": 28435.1,
+      "error": null,
+      "correct": true
+    }
+  ]
+}

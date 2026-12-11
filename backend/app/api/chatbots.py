@@ -28,18 +28,37 @@ halfway through.
 
 import logging
 import uuid
+from datetime import UTC, datetime, time, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.schemas import ChatbotCreate, ChatbotOut, ChatbotUpdate, UsageOut
+from app.api.schemas import (
+    ChatbotCreate,
+    ChatbotOut,
+    ChatbotUpdate,
+    DailyUsageOut,
+    DailyUsagePoint,
+    LlmProvidersOut,
+    ProvidersOut,
+    UsageOut,
+)
+from app.config import settings
 from app.core.metering import message_usage
 from app.db.base import get_db
-from app.db.tables import Chatbot, ChatbotStatus, Document, Organization
-from app.providers.factory import get_embedder
+from app.db.tables import (
+    Chatbot,
+    ChatbotStatus,
+    Document,
+    Message,
+    MessageRole,
+    Organization,
+    generate_public_key,
+)
+from app.providers.factory import available_llms, get_embedder
 from app.security.clerk import Principal, require_org, require_owner
 
 logger = logging.getLogger(__name__)
@@ -155,6 +174,94 @@ def get_usage(db: DbSession, principal: CurrentOrg) -> UsageOut:
     return _usage(db, _organization(db, principal))
 
 
+# Bounds for the trend chart. 90 days covers a quarter; past that the query
+# scans an ever-growing slice of `messages` for a chart nobody reads at that
+# resolution.
+MAX_USAGE_DAYS = 90
+DEFAULT_USAGE_DAYS = 30
+
+
+@router.get("/usage/daily", response_model=DailyUsageOut)
+def get_daily_usage(
+    db: DbSession,
+    principal: CurrentOrg,
+    days: int = Query(DEFAULT_USAGE_DAYS, ge=1, le=MAX_USAGE_DAYS),
+) -> DailyUsageOut:
+    """Questions asked per UTC day, for the usage page's trend chart.
+
+    Counts USER messages, not `usage_records`: the record is one monthly
+    counter with no daily breakdown. A failed answer is refunded AND leaves no
+    message row (see `api/chat.py`), so user rows track metered messages.
+
+    Grouped in SQL, zero-filled in Python. `date()` works in both Postgres and
+    the SQLite tests; generating the empty days in SQL would need
+    `generate_series`, which SQLite does not have.
+    """
+    today = datetime.now(UTC).date()
+    first_day = today - timedelta(days=days - 1)
+    since = datetime.combine(first_day, time.min, tzinfo=UTC)
+
+    day_column = func.date(Message.created_at)
+    rows = db.execute(
+        select(day_column, func.count(Message.id))
+        .where(
+            # Scoped by org on the message row itself — no join through
+            # conversations needed, which is why `messages.org_id` exists.
+            Message.org_id == principal.org_id,
+            Message.role == MessageRole.USER,
+            Message.created_at >= since,
+        )
+        .group_by(day_column)
+    ).all()
+
+    # Postgres returns `date`, SQLite returns "YYYY-MM-DD"; normalise to str.
+    counts = {str(day): count for day, count in rows}
+    return DailyUsageOut(
+        days=[
+            DailyUsagePoint(date=d.isoformat(), messages=counts.get(d.isoformat(), 0))
+            for d in (first_day + timedelta(days=offset) for offset in range(days))
+        ]
+    )
+
+
+@router.get("/providers", response_model=ProvidersOut)
+def list_providers() -> ProvidersOut:
+    """The LLM names a bot may be pinned to, straight from the factory.
+
+    The dashboard's model picker reads this instead of hardcoding a list —
+    PHASE4 4.5's "never hardcoded" rule. Add a builder to the factory and it
+    appears in the dropdown with zero frontend changes; remove one and the
+    dropdown can no longer offer a name the backend would silently ignore.
+    """
+    return ProvidersOut(
+        llm=LlmProvidersOut(
+            available=available_llms(),
+            default=settings.llm_provider,
+            fallback=settings.llm_fallback_provider or None,
+        )
+    )
+
+
+def _validate_overrides(overrides: dict | None) -> None:
+    """Reject an `llm_provider` the factory cannot build.
+
+    `core/chat.resolve_llm` already ignores unknown names at chat time — the
+    safe default for a stored value. This is the complementary check at WRITE
+    time: an owner who saves a typo should be told now, not discover weeks later
+    that their "premium" bot has been answering with the free default.
+    """
+    choice = (overrides or {}).get("llm_provider")
+    if choice is not None and choice not in available_llms():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={
+                "error": "unknown_provider",
+                "message": f"unknown llm_provider {choice!r}",
+                "available": available_llms(),
+            },
+        )
+
+
 @router.post("", response_model=ChatbotOut, status_code=status.HTTP_201_CREATED)
 def create_chatbot(
     payload: ChatbotCreate, db: DbSession, principal: CurrentOrg
@@ -167,6 +274,7 @@ def create_chatbot(
     what gets recorded. A client-supplied dimension would let someone create a
     bot whose vectors the collection can never accept.
     """
+    _validate_overrides(payload.model_overrides)
     organization = _organization(db, principal)
     usage = _usage(db, organization)
     if usage.chatbots_used >= usage.chatbots_limit:
@@ -237,8 +345,20 @@ def update_chatbot(
     touched.
     """
     chatbot = owned_chatbot(db, principal, chatbot_id)
+    _validate_overrides(payload.model_overrides)
 
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    changes = payload.model_dump(exclude_unset=True)
+
+    # `exclude_unset` propagates INTO nested models, which is wrong for this
+    # one. `widget_settings` is a single JSONB blob that is read and written
+    # whole, so a client sending only `{"accent": "#fff"}` would otherwise store
+    # exactly that and silently drop the greeting, the allowlist, and the rest.
+    # Re-dumping the validated model puts every field back, defaults included,
+    # so what lands in the column is always a complete object.
+    if payload.widget_settings is not None:
+        changes["widget_settings"] = payload.widget_settings.model_dump()
+
+    for field, value in changes.items():
         setattr(chatbot, field, value)
 
     try:
@@ -251,6 +371,34 @@ def update_chatbot(
         ) from exc
 
     db.refresh(chatbot)
+    return chatbot
+
+
+@router.post("/{chatbot_id}/rotate-key", response_model=ChatbotOut)
+def rotate_public_key(
+    chatbot_id: uuid.UUID, db: DbSession, principal: CurrentOwner
+) -> Chatbot:
+    """Replace the widget key. The old one stops working on the next request.
+
+    Revocation IS rotation for this credential (see `security/bot_key.py`):
+    the key is looked up in the database on every widget request, so there is
+    no cache or token lifetime to wait out — overwrite the column and every
+    copy of the old key in the wild is dead.
+
+    Owner-only, because it breaks every live embed until the new snippet is
+    pasted — as disruptive as deleting the bot, from a visitor's point of view.
+    """
+    chatbot = owned_chatbot(db, principal, chatbot_id)
+    chatbot.public_key = generate_public_key()
+    db.commit()
+    db.refresh(chatbot)
+
+    # Never log the key itself — old or new. The id is enough to audit "who
+    # rotated what, when"; the value would turn the log into a key store.
+    logger.info(
+        "rotated chatbot public key",
+        extra={"org_id": str(principal.org_id), "chatbot_id": str(chatbot.id)},
+    )
     return chatbot
 
 

@@ -1,0 +1,101 @@
+<!doctype html>
+<!--
+  The chat UI, loaded inside the iframe that loader.js creates.
+
+  Why a separate document at all: this is the strongest isolation boundary a
+  browser offers. A separate document means a separate CSS cascade (the host
+  site's stylesheet cannot reach us and ours cannot reach theirs), separate JS
+  globals, and a separate origin — ours, not the customer's. Everything below
+  can therefore be written as if it were a normal small app, because it is one.
+
+  The page ships with NO content and NO bot key. It waits for an `init` message
+  from the loader (see frame.js), which is what keeps the key out of this URL
+  and therefore out of our own access logs and out of the browser history of
+  every visitor to every customer's site.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- viewport-fit=cover so the composer clears the home indicator on
+         notched phones, where the panel is full-screen. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Chat</title>
+    <!-- This page is never indexed and never linked; it exists only inside
+         someone else's iframe. -->
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="./frame.css" />
+  </head>
+  <body>
+    <!-- role="dialog" because that is what this is from the host page's point
+         of view: a panel opened by the launcher, closed by Escape. It is
+         labelled by the heading so a screen reader announces the bot's name
+         rather than "dialog". -->
+    <div class="shell" role="dialog" aria-labelledby="bot-name" aria-modal="false">
+      <header class="header">
+        <div class="identity">
+          <span class="avatar" aria-hidden="true">&#128172;</span>
+          <div class="titles">
+            <h1 class="name" id="bot-name">Chat</h1>
+            <p class="status" id="status">Connecting&hellip;</p>
+          </div>
+        </div>
+        <!-- An icon-only button, so it carries a real label. The glyph is
+             aria-hidden to stop a screen reader reading "multiplication sign"
+             on top of it. -->
+        <button class="icon-button" id="close" type="button" aria-label="Close chat">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </header>
+
+      <!--
+        aria-live="polite" is the whole accessibility story of a streaming chat:
+        answers arrive without any focus change, so without a live region a
+        screen-reader user is never told the reply exists.
+
+        "polite" and not "assertive" — assertive interrupts whatever is being
+        read, and a bot answering a question the user asked is not an emergency.
+
+        The region is the LOG, not each bubble: announcements are made when
+        content is added to an existing live region, so the region has to be in
+        the DOM before the first token arrives.
+      -->
+      <main
+        class="log"
+        id="log"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions text"
+        tabindex="0"
+      ></main>
+
+      <!-- Starter questions. Buttons, not divs: they are activated by keyboard
+           and announced as controls, both of which are free with the right
+           element and expensive without it. -->
+      <div class="suggestions" id="suggestions" hidden></div>
+
+      <form class="composer" id="composer">
+        <label class="sr-only" for="question">Your message</label>
+        <!-- A textarea rather than an input: questions wrap, and a single-line
+             input hides the beginning of anything longer than the box. Grows to
+             a cap, then scrolls. -->
+        <textarea
+          id="question"
+          name="question"
+          rows="1"
+          maxlength="4000"
+          placeholder="Ask a question&hellip;"
+          autocomplete="off"
+        ></textarea>
+        <button class="send" id="send" type="submit" aria-label="Send message">
+          <span aria-hidden="true">&#10148;</span>
+        </button>
+      </form>
+
+      <p class="branding" id="branding" hidden>
+        Powered by <span class="branding-name">RAG SaaS</span>
+      </p>
+    </div>
+
+    <script src="./frame.js" defer></script>
+  </body>
+</html>

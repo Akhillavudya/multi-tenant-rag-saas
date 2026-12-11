@@ -30,8 +30,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 
 from app.api.chatbots import CurrentOrg, CurrentOwner, DbSession, owned_chatbot
-from app.api.schemas import ConversationDetailOut, ConversationOut
-from app.db.tables import Conversation, Message
+from app.api.schemas import (
+    ConversationDetailOut,
+    ConversationOut,
+    ConversationSummaryOut,
+)
+from app.db.tables import Chatbot, Conversation, Message, MessageRole
 from app.security.clerk import require_org
 
 logger = logging.getLogger(__name__)
@@ -190,3 +194,109 @@ def _owned_conversation(
         )
         raise HTTPException(status_code=404, detail="conversation not found")
     return conversation
+
+
+# --------------------------------------------------------------------------
+# Org-wide inbox (Phase 4.4)
+# --------------------------------------------------------------------------
+
+inbox_router = APIRouter(
+    prefix="/api/conversations",
+    tags=["conversations"],
+    dependencies=[Depends(require_org)],
+)
+
+PREVIEW_CHARS = 140
+
+
+@inbox_router.get("", response_model=list[ConversationSummaryOut])
+def list_org_conversations(
+    db: DbSession,
+    principal: CurrentOrg,
+    chatbot_id: uuid.UUID | None = None,
+    limit: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+    offset: int = Query(0, ge=0),
+) -> list[ConversationSummaryOut]:
+    """Every conversation in the caller's org, newest activity first.
+
+    The per-bot endpoint above answers "what happened on this bot"; the
+    dashboard inbox asks "what happened anywhere", with the bot as an optional
+    filter. A filter, not a scope: tenancy comes from the token, and
+    `chatbot_id` can only NARROW an already org-scoped query. It is still
+    resolved through `owned_chatbot` first, so another org's bot id is a 404
+    rather than a quietly empty list that confirms the id is worth probing.
+
+    **One query, not 1 + 2N.** Message count and first question come from two
+    correlated subqueries in the same SELECT. The alternative — list rows, then
+    fetch a count and a preview per row — is the N+1 problem: 50 rows become
+    101 round trips, and the page gets slower as the inbox gets busier.
+    """
+    if chatbot_id is not None:
+        owned_chatbot(db, principal, chatbot_id)
+
+    message_count = (
+        select(func.count(Message.id))
+        .where(Message.conversation_id == Conversation.id)
+        .correlate(Conversation)
+        .scalar_subquery()
+    )
+    first_question = (
+        select(Message.content)
+        .where(
+            Message.conversation_id == Conversation.id,
+            Message.role == MessageRole.USER,
+        )
+        .order_by(Message.created_at.asc())
+        .limit(1)
+        .correlate(Conversation)
+        .scalar_subquery()
+    )
+
+    query = (
+        select(Conversation, Chatbot.name, message_count, first_question)
+        .join(Chatbot, Chatbot.id == Conversation.chatbot_id)
+        .where(
+            Conversation.org_id == principal.org_id,
+            # Belt and braces: the join could only ever reach a bot of the same
+            # org if the data were already corrupt, but this filter costs
+            # nothing and keeps the invariant local to the query.
+            Chatbot.org_id == principal.org_id,
+            # Hide threads with no messages. The conversation row is written
+            # before generation starts (so `meta` can carry its id); a turn
+            # that then fails is refunded and stores nothing, leaving an empty
+            # shell that would read as "a visitor asked nothing". EXISTS stops
+            # at the first message, unlike comparing the count subquery to 0.
+            select(Message.id)
+            .where(Message.conversation_id == Conversation.id)
+            .correlate(Conversation)
+            .exists(),
+        )
+        .order_by(Conversation.last_message_at.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    if chatbot_id is not None:
+        query = query.where(Conversation.chatbot_id == chatbot_id)
+
+    return [
+        ConversationSummaryOut(
+            id=conversation.id,
+            chatbot_id=conversation.chatbot_id,
+            channel=conversation.channel,
+            started_at=conversation.started_at,
+            last_message_at=conversation.last_message_at,
+            chatbot_name=bot_name,
+            message_count=count or 0,
+            preview=_truncate(question),
+        )
+        for conversation, bot_name, count, question in db.execute(query).all()
+    ]
+
+
+def _truncate(text: str | None) -> str | None:
+    if text is None:
+        return None
+    text = " ".join(text.split())  # collapse newlines for a one-line preview
+    if len(text) <= PREVIEW_CHARS:
+        return text
+    return text[: PREVIEW_CHARS - 1].rstrip() + "…"

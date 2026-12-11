@@ -358,14 +358,18 @@ async def _chat_stream(
             "chat turn failed",
             extra={**scope.log, "error": str(exc), "delivered_tokens": delivered},
         )
+        code = _error_code(exc)
         yield _sse(
             "error",
             {
-                "error": _error_code(exc),
-                # The typed provider errors are already written for humans and
-                # carry no secrets — they name the provider and the condition,
-                # never a key or a prompt.
-                "message": str(exc),
+                "error": code,
+                # A fixed sentence per code, never `str(exc)`. The exception
+                # text is the vendor's message — written for the operator, it
+                # names the provider and can quote quota ids or request
+                # fragments — and this frame reaches anonymous widget visitors
+                # on a customer's website. The full text is in the log above,
+                # correlated by request id, which is where an operator looks.
+                "message": _PUBLIC_ERROR_MESSAGES[code],
                 "conversation_id": str(conversation_id),
             },
         )
@@ -384,7 +388,11 @@ async def _chat_stream(
     if result is None:  # pragma: no cover - run_turn always ends with one
         await run_in_threadpool(_refund, scope.org_id)
         yield _sse(
-            "error", {"error": "internal_error", "message": "no answer produced"}
+            "error",
+            {
+                "error": "internal_error",
+                "message": _PUBLIC_ERROR_MESSAGES["internal_error"],
+            },
         )
         return
 
@@ -619,6 +627,25 @@ def _vector_store(request: Request) -> VectorStore:
     if store is None:  # pragma: no cover - lifespan always sets it
         raise HTTPException(status_code=503, detail="vector store is not available")
     return store
+
+
+# What a visitor is told for each error code. Deliberately vague about the
+# cause — "the AI provider is rate-limited" tells a stranger about our vendor
+# contract — and specific about the action: try again, or not.
+_PUBLIC_ERROR_MESSAGES: dict[str, str] = {
+    "provider_unavailable": (
+        "The assistant is busy right now. Please try again in a moment."
+    ),
+    "provider_error": (
+        "The assistant couldn't answer that just now. Please try again."
+    ),
+    "search_unavailable": (
+        "The assistant can't reach its knowledge base right now. "
+        "Please try again shortly."
+    ),
+    "bad_request": "That message couldn't be processed. Try rephrasing it.",
+    "internal_error": "Something went wrong. Please try again.",
+}
 
 
 def _error_code(exc: Exception) -> str:

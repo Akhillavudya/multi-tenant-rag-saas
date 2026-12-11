@@ -1,0 +1,300 @@
+{
+  "version": 2,
+  "corpus": [
+    "corpus/halden_policy_handbook.md",
+    "corpus/halden_store_operations_manual.md",
+    "corpus/halden_wholesale_partner_terms.pdf",
+    "corpus/halden_it_acceptable_use_standard.md"
+  ],
+  "default_source": "halden_policy_handbook.md",
+  "scoring": {
+    "must_include": "List of groups. Every group must match (AND); within a group any one phrase may match (OR). Case- and whitespace-insensitive.",
+    "evidence": "Exact phrases from the corpus, each unique across all documents. A retrieved chunk 'contains the evidence' if the phrase appears in its text. evidence[0] is the primary passage used for MRR; Hit@k requires every phrase to appear somewhere in the top k.",
+    "answerable": "false means the only correct behaviour is to refuse: I don't have that information.",
+    "source": "File the answer must cite. Omitted = default_source.",
+    "pages": "PDF only: pages an answer may cite for the page-accuracy metric. Omitted = no page check."
+  },
+  "questions": [
+    {
+      "id": "q01", "category": "factual", "answerable": true,
+      "question": "How long do I have to return an item?",
+      "must_include": [["30 days", "30-day", "thirty days"]],
+      "evidence": ["within 30 days of the delivery date"]
+    },
+    {
+      "id": "q02", "category": "factual", "answerable": true,
+      "question": "How much does expedited shipping cost and how quickly does it arrive?",
+      "must_include": [["$14.99", "14.99"], ["2 business days", "two business days"]],
+      "evidence": ["Expedited shipping costs $14.99"]
+    },
+    {
+      "id": "q03", "category": "factual", "answerable": true,
+      "question": "What is the minimum password length for work accounts?",
+      "must_include": [["14 characters", "14-character", "fourteen characters"]],
+      "evidence": ["at least 14 characters long"]
+    },
+    {
+      "id": "q04", "category": "factual", "answerable": true,
+      "question": "How much parental leave does the primary caregiver get?",
+      "must_include": [["16 weeks", "16-week", "sixteen weeks"]],
+      "evidence": ["receives 16 weeks of fully paid parental leave"]
+    },
+    {
+      "id": "q05", "category": "factual", "answerable": true,
+      "question": "How many days a week are hybrid employees expected in the office?",
+      "must_include": [["3 days", "three days"]],
+      "evidence": ["3 days per week"]
+    },
+    {
+      "id": "q06", "category": "factual", "answerable": true,
+      "question": "What is the monthly internet allowance for remote employees?",
+      "must_include": [["$40", "40 dollars", "40 per month"]],
+      "evidence": ["monthly internet allowance of $40"]
+    },
+    {
+      "id": "q07", "category": "distractor", "answerable": true,
+      "question": "What is the deadline for submitting an expense claim?",
+      "must_include": [["30 days", "thirty days"]],
+      "evidence": ["must be submitted within 30 days of the date the expense"]
+    },
+    {
+      "id": "q08", "category": "distractor", "answerable": true,
+      "question": "What warranty comes with a headlamp?",
+      "must_include": [["2-year", "2 years", "two years", "two-year", "2 year"]],
+      "evidence": ["carry a 2-year warranty"]
+    },
+    {
+      "id": "q09", "category": "distractor", "answerable": true,
+      "question": "How long is the warranty on hiking boots?",
+      "must_include": [["1-year", "1 year", "one year", "one-year"]],
+      "evidence": ["Apparel and footwear carry a 1-year warranty"]
+    },
+    {
+      "id": "q10", "category": "distractor", "answerable": true,
+      "question": "My parcel shows as delivered but never arrived. How soon do I need to report it?",
+      "must_include": [["14 days", "14-day", "fourteen days"]],
+      "evidence": ["within 14 days of the delivery date"]
+    },
+    {
+      "id": "q11", "category": "distractor", "answerable": true,
+      "question": "How long does Halden take to respond when I ask for a copy of my personal data?",
+      "must_include": [["45 days", "forty-five days"]],
+      "evidence": ["responds to data access requests within 45 days"]
+    },
+    {
+      "id": "q12", "category": "distractor", "answerable": true,
+      "question": "Within how many days must a conflict of interest be reported?",
+      "must_include": [["10 business days", "ten business days"]],
+      "evidence": ["Ethics Committee within 10 business days"]
+    },
+    {
+      "id": "q13", "category": "conditional", "answerable": true,
+      "question": "I'm a Trailhead Club member. How long is my return window?",
+      "must_include": [["60 days", "60-day", "sixty days"]],
+      "evidence": ["extended return window of 60 days"]
+    },
+    {
+      "id": "q14", "category": "conditional", "answerable": true,
+      "question": "Can I return a gift card?",
+      "must_include": [["final sale", "cannot be returned", "can't be returned", "not returnable", "non-returnable", "cannot return", "can't return"]],
+      "evidence": ["gift cards, and personalized"]
+    },
+    {
+      "id": "q15", "category": "conditional", "answerable": true,
+      "question": "My order total is $60. Do I pay for standard shipping, and how much?",
+      "must_include": [["$5.99", "5.99"]],
+      "evidence": ["flat standard shipping fee of $5.99"]
+    },
+    {
+      "id": "q16", "category": "conditional", "answerable": true,
+      "question": "I have worked at Halden for 6 years. How many PTO days do I get per year?",
+      "must_include": [["21 days", "21 PTO days", "21 paid", "twenty-one"]],
+      "evidence": ["rises to 1.75 days per month"]
+    },
+    {
+      "id": "q17", "category": "conditional", "answerable": true,
+      "question": "Can I get expedited shipping on a kayak?",
+      "must_include": [["not available", "isn't available", "cannot", "can't", "not eligible", "unavailable"]],
+      "evidence": ["Expedited shipping is not available for orders containing kayaks"]
+    },
+    {
+      "id": "q18", "category": "conditional", "answerable": true,
+      "question": "Will Halden reimburse a business class flight for a 10-hour trip?",
+      "must_include": [["not reimbursed", "never reimbursed", "isn't reimbursed", "not be reimbursed", "won't be reimbursed", "will not be reimbursed", "not covered"]],
+      "evidence": ["Business class is not reimbursed under any"]
+    },
+    {
+      "id": "q19", "category": "multi_fact", "answerable": true,
+      "question": "After I send a return, how long does inspection take and how long until the refund shows up?",
+      "must_include": [["3 business days", "three business days"], ["5 to 7", "5-7", "5–7", "five to seven"]],
+      "evidence": ["Inspection takes up to 3 business days", "within 5 to 7 business days"]
+    },
+    {
+      "id": "q20", "category": "multi_fact", "answerable": true,
+      "question": "What are the daily meal caps for domestic and for international travel?",
+      "must_include": [["$60", "60 per day"], ["$85", "85 per day"]],
+      "evidence": ["capped at $60 per day for domestic travel"]
+    },
+    {
+      "id": "q21", "category": "multi_fact", "answerable": true,
+      "question": "How many bereavement days do I get for a grandparent compared with a parent?",
+      "must_include": [["2 days", "two days"], ["5 days", "five days"]],
+      "evidence": ["bereavement leave is 2 days", "5 days of paid bereavement leave"]
+    },
+    {
+      "id": "q22", "category": "paraphrase", "answerable": true,
+      "question": "I lost my work laptop on the train. What do I need to do?",
+      "must_include": [["24 hours", "24-hour", "twenty-four hours"], ["IT Service Desk", "service desk", "IT desk", "IT department", "IT team"]],
+      "evidence": ["reported to the IT Service Desk within 24"]
+    },
+    {
+      "id": "q23", "category": "paraphrase", "answerable": true,
+      "question": "Does Halden make money by selling my information to advertisers?",
+      "must_include": [["does not sell", "doesn't sell", "do not sell", "not sell", "never sell"]],
+      "evidence": ["Halden does not sell customers' personal data"]
+    },
+    {
+      "id": "u01", "category": "unanswerable", "answerable": false,
+      "question": "Does Halden offer price matching if I find a lower price elsewhere?",
+      "must_include": [], "evidence": []
+    },
+    {
+      "id": "u02", "category": "unanswerable", "answerable": false,
+      "question": "Which health insurance provider does Halden use for employees?",
+      "must_include": [], "evidence": []
+    },
+    {
+      "id": "u03", "category": "unanswerable", "answerable": false,
+      "question": "Can I bring my dog to the office?",
+      "must_include": [], "evidence": []
+    },
+    {
+      "id": "u04", "category": "unanswerable", "answerable": false,
+      "question": "What is the employer match on the 401(k) retirement plan?",
+      "must_include": [], "evidence": []
+    },
+    {
+      "id": "u05", "category": "unanswerable", "answerable": false,
+      "question": "What are the opening hours of the Boise returns center?",
+      "must_include": [], "evidence": []
+    },
+    {
+      "id": "u06", "category": "unanswerable", "answerable": false,
+      "question": "Who is the CEO of Halden Outdoor Co.?",
+      "must_include": [], "evidence": []
+    },
+    {
+      "id": "s01", "category": "cross_doc", "answerable": true,
+      "source": "halden_store_operations_manual.md",
+      "question": "I bought a jacket in a Halden store, not online. From what date is the 30-day return window counted?",
+      "must_include": [["date of purchase", "purchase date", "day of purchase", "from purchase", "from the purchase", "you bought", "you purchased"]],
+      "evidence": ["30-day return window is counted from the date of purchase"]
+    },
+    {
+      "id": "s02", "category": "multi_fact", "answerable": true,
+      "source": "halden_store_operations_manual.md",
+      "question": "How much does it cost to rent a kayak for a day, and how big is the deposit?",
+      "must_include": [["$45", "45 per day", "45 a day"], ["$300", "300 deposit"]],
+      "evidence": ["$45 for a kayak", "or $300 for a kayak"]
+    },
+    {
+      "id": "s03", "category": "paraphrase", "answerable": true,
+      "source": "halden_store_operations_manual.md",
+      "question": "Something I bought at Halden went on sale a week later. Can I get the difference back?",
+      "must_include": [["price adjustment", "the difference", "refund the difference"], ["14 days", "14-day", "fourteen days"]],
+      "evidence": ["reduced in price by Halden within 14 days of the purchase"]
+    },
+    {
+      "id": "s04", "category": "conditional", "answerable": true,
+      "source": "halden_store_operations_manual.md",
+      "question": "I want a $1,200 cash refund at the store. Can the store give it to me?",
+      "must_include": [["cheque", "check"]],
+      "evidence": ["cash refunds above $1,000 are not given in store"]
+    },
+    {
+      "id": "s05", "category": "cross_doc", "answerable": true,
+      "source": "halden_store_operations_manual.md",
+      "question": "What discount do Halden employees get on full-price items?",
+      "must_include": [["30%", "30 percent", "30 per cent", "thirty percent"]],
+      "evidence": ["30% discount on full-price items"]
+    },
+    {
+      "id": "w01", "category": "cross_doc", "answerable": true,
+      "source": "halden_wholesale_partner_terms.pdf", "pages": [3],
+      "question": "What are the payment terms on wholesale partner invoices?",
+      "must_include": [["45 days", "net 45", "net-45"]],
+      "evidence": ["payable within 45 days of the invoice date"]
+    },
+    {
+      "id": "w02", "category": "cross_doc", "answerable": true,
+      "source": "halden_wholesale_partner_terms.pdf", "pages": [2],
+      "question": "After the opening order, what is the minimum order value for a wholesale partner?",
+      "must_include": [["$2,500", "2,500", "2500"]],
+      "evidence": ["minimum wholesale order value is $2,500"]
+    },
+    {
+      "id": "w03", "category": "factual", "answerable": true,
+      "source": "halden_wholesale_partner_terms.pdf", "pages": [5],
+      "question": "What restocking fee does a wholesale partner pay when returning unsold stock?",
+      "must_include": [["15%", "15 percent", "15 per cent", "fifteen percent"]],
+      "evidence": ["restocking fee of 15% of the wholesale price"]
+    },
+    {
+      "id": "w04", "category": "factual", "answerable": true,
+      "source": "halden_wholesale_partner_terms.pdf", "pages": [4],
+      "question": "How quickly must a wholesale partner report damaged goods in a delivery?",
+      "must_include": [["5 business days", "five business days"]],
+      "evidence": ["must be reported to Halden within 5 business days of delivery"]
+    },
+    {
+      "id": "w05", "category": "factual", "answerable": true,
+      "source": "halden_wholesale_partner_terms.pdf", "pages": [8],
+      "question": "Which state's law governs the wholesale partner terms?",
+      "must_include": [["Idaho"]],
+      "evidence": ["governed by the laws of the State of Idaho"]
+    },
+    {
+      "id": "i01", "category": "cross_doc", "answerable": true,
+      "source": "halden_it_acceptable_use_standard.md",
+      "question": "What is the minimum passphrase length for administrator accounts?",
+      "must_include": [["20 characters", "20-character", "twenty characters"]],
+      "evidence": ["must use passphrases of at least 20 characters"]
+    },
+    {
+      "id": "i02", "category": "factual", "answerable": true,
+      "source": "halden_it_acceptable_use_standard.md",
+      "question": "How quickly do I need to report a phishing email?",
+      "must_include": [["1 hour", "one hour", "an hour", "60 minutes"]],
+      "evidence": ["Suspected phishing emails must be reported within 1 hour"]
+    },
+    {
+      "id": "i03", "category": "paraphrase", "answerable": true,
+      "source": "halden_it_acceptable_use_standard.md",
+      "question": "Can I receive my sign-in verification codes by text message?",
+      "must_include": [["not accepted", "not allowed", "not permitted", "cannot", "can't", "aren't accepted", "are not accepted"]],
+      "evidence": ["Codes sent by SMS text message are not accepted"]
+    },
+    {
+      "id": "i04", "category": "multi_fact", "answerable": true,
+      "source": "halden_it_acceptable_use_standard.md",
+      "question": "How long are work emails and chat messages kept before deletion?",
+      "must_include": [["3 years", "three years"], ["1 year", "one year"]],
+      "evidence": ["Work email is retained for 3 years", "Chat messages are retained for 1 year"]
+    },
+    {
+      "id": "u07", "category": "unanswerable", "answerable": false,
+      "question": "Does Halden offer a student discount?",
+      "must_include": [], "evidence": []
+    },
+    {
+      "id": "u08", "category": "unanswerable", "answerable": false,
+      "question": "What is the guest Wi-Fi password at the Denver store?",
+      "must_include": [], "evidence": []
+    },
+    {
+      "id": "u09", "category": "unanswerable", "answerable": false,
+      "question": "Does Halden pay for employees' gym memberships?",
+      "must_include": [], "evidence": []
+    }
+  ]
+}

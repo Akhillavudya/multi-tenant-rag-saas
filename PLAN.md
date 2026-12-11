@@ -220,9 +220,298 @@ Clerk auth (JWT verified in FastAPI middleware → `request.state.org_id`); orgs
 `POST /chat` with SSE streaming; bot-key auth for widget traffic (public_key → org/bot lookup, per-key rate limit); conversation + message logging with citations, tokens, latency; usage increment per message; plan-cap enforcement (429 + friendly "limit reached" payload when over); Gemini→Groq automatic fallback on provider errors.
 **Done when:** curl streams an answer token-by-token; the 101st free-tier message is politely refused; usage numbers in DB match messages sent.
 
-### Phase 4 — Dashboard (5–8 days; your biggest new-skill phase)
+<!-- ### Phase 4 — Dashboard (5–8 days; your biggest new-skill phase)
 Next.js + Clerk + Tailwind. Pages: bot list/create; sources tab (upload w/ drag-drop, live status via polling, delete); playground (streamed chat to test the bot); conversations viewer; settings (system prompt, model — reads provider list from API); usage bar vs plan.
-**Done when:** a non-technical person could sign up, create a bot, upload a PDF, and chat with it — without you explaining anything.
+**Done when:** a non-technical person could sign up, create a bot, upload a PDF, and chat with it — without you explaining anything. -->
+# PROJECT: Multi-Tenant RAG SaaS — Phase 4: Luxury Dashboard
+
+Extends `PLAN.md` §6 Phase 4. Phases 1–3 are done (provider layer, multi-tenancy,
+chat API + metering). This document is the deep plan for the dashboard, built to a
+"luxury tooling" bar. Stack unchanged: **Next.js 14 (App Router) + Tailwind + Clerk +
+shadcn/ui**, talking to the Phase 3 FastAPI backend.
+
+---
+
+## 0. Read this first — what "luxury" means for a *dashboard*
+
+Landing-page luxury and dashboard luxury are opposites. A marketing page earns a "wow"
+through spectacle: big motion, mesh gradients, magnetic hover, `py-40` heroes. A daily-use
+tool earns "expensive" through the reverse — **restraint, density that feels calm, and
+interactions that feel instant.**
+
+The reference set (study these, in this order): **Linear, Vercel, Supabase, Stripe,
+Mercury, Attio, Raycast.** What they share:
+
+- One north-star metric surfaced first; everything else is progressive disclosure.
+- A cool near-black base with **one** saturated accent — the only vivid thing on screen.
+- Borderless cards: hierarchy from surface elevation, not 1px borders or drop shadows.
+- Obsessive 4px spacing rhythm; the brain reads it as "orderly" before it reads content.
+- Optimistic UI: actions land instantly, the network catches up in the background.
+- A Cmd+K command palette. This one detail signals "serious tool" more than any gradient.
+
+**The single mistake to avoid:** do not point a marketing-page aesthetic at this dashboard.
+The luxury is in the token system and the interaction feel, not in animation.
+
+---
+
+## 1. Direction decision — Dark-first "tooling luxury"
+
+**Chosen direction: dark-first, cool-grey base, single accent.** (Linear / Vercel /
+Supabase school.)
+
+Why this and not warm-editorial light:
+- The product is technical (a RAG platform). Dark-first borrows visual language from code
+  editors and signals "built by someone who ships," which is exactly the credibility
+  signal your US business buyers scan for in the first 3 seconds.
+- Dark-first is now the premium *standard* for tooling, not a variant. Getting it right is
+  table stakes for looking expensive in this category.
+- It ties cleanly to the demo strategy: the whole point of this SaaS is to prove you can
+  build production systems. A composed dark dashboard is the proof.
+
+**When you would flip to warm-editorial light instead:** if you later reposition the
+product toward non-technical SMB owners (salons, clinics) who find dark UIs cold. If so,
+the token system below is the *only* thing that changes — pages don't. That is the payoff
+of doing tokens first.
+
+**Ship both themes at equal quality anyway.** Dark is the designed default; light exists
+and is respected. Because everything is a CSS variable + `data-theme`, this is a token
+concern, not a rebuild.
+
+**Accent color — pick exactly one saturated hue:**
+- *Pure tooling feel:* a Linear-style violet/indigo (`#6E56CF`–`#7C6BF0` range on dark).
+- *Tie the demo to your freelance brand:* a refined, more saturated version of your
+  portfolio's pine green reads well on a dark base and makes your whole portfolio cohere —
+  the dashboard, the landing page, and the widget all feel like one studio. Worth doing if
+  a prospect will see both.
+- Decide once, put it in `--accent`, never introduce a second saturated color.
+
+---
+
+## 2. How to use your Claude Code skills here (and which to skip)
+
+Honest read: your three *premium style* skills (`/high-end-visual-design`,
+`/premium-frontend-ui`, `/minimalist-ui`) are all tuned for **marketing sites**, not
+daily-use tools. Their layout signatures (oversized heroes, scroll theatrics, section
+padding) are wrong for a dashboard. So the rule from your own notes holds hard here:
+**the project's own design system wins.** Build tokens first; let a style skill *inform*
+the tokens, never drive the pages.
+
+**Use, in this exact way:**
+
+| Skill | How to use it in Phase 4 |
+|---|---|
+| `/high-end-visual-design` | Invoke **once**, at the start of §3, to mine its **Ethereal Glass** archetype (dark OLED, restrained) and **Double-Bezel** nested-card technique. Extract *token decisions* (surface steps, radii, accent discipline) into your design system. Then close it. Do **not** let it lay out pages. |
+| `shadcn` (auto) | The component foundation. Enforces the correctness rules (semantic tokens like `bg-primary` not `bg-blue-500`, `size-10` not `w-10 h-10`, `gap-*` not `space-*`, Dialog needs DialogTitle). Your components map straight onto the token layer. |
+| `frontend-design` (built-in) | The actual UI craft base for building each page — keeps output from looking templated without imposing a marketing aesthetic. |
+| `copywriting` (auto) | Empty states, onboarding checklist, "limit reached" and error microcopy. These are conversion surfaces, not decoration — see §7. |
+| `dataviz` | Read before building the usage / analytics charts (§6). Sparklines, the KPI strip, decile-style bars. |
+| `gsap-react` + `gsap-core` | **Restrained** micro-motion only, and only where CSS can't do it — e.g. a number count-up on the usage meter, or the onboarding "ready" moment. |
+
+**Skip / do not invoke for this dashboard:**
+- `/bento` — mandates **Inter**, which your other style skills ban; it would fight the token system. (You can still *use bento-grid layout* for the overview page without the skill.)
+- `/industrial-brutalist-ui`, `/mobile-app-ui-design`, `/premium-frontend-ui` — wrong context or redundant here.
+- `gsap-scrolltrigger` / scroll theatrics — a dashboard is not a scroll narrative. Motion is sub-100ms feedback, never spectacle.
+
+**One style skill per project rule:** honored. `/high-end-visual-design` is the single
+reference you read into tokens; the tokens then drive everything.
+
+---
+
+## 3. Build the design-token layer FIRST — this *is* the luxury
+
+Do this before any page. Everything downstream references these variables. Ship as CSS
+custom properties on `:root` + `[data-theme]`, mapped into `tailwind.config` and
+`shadcn`'s theme tokens.
+
+### Surfaces — 4 elevation levels (non-negotiable for premium dark)
+A single grey is a "grey app." You need distinct lightness steps, not shadows:
+
+```
+--bg-base      #0E1015   /* page background — cool near-black, NOT #000 */
+--bg-surface   #16181F   /* cards, sidebar, panels */
+--bg-elevated  #1E212B   /* nested cards, hover/active states */
+--bg-overlay   #262A36   /* modals, popovers, command palette, dropdowns */
+```
+Rule: a modal sits on a lighter surface than a panel, which sits on a lighter surface than
+base. Hierarchy = lightness, not borders. Cards are **borderless** — elevation defines them.
+(Keep one hairline `--border #FFFFFF0D` available for tables/inputs where a rule genuinely
+helps, used sparingly.)
+
+### Accent — the only saturated color
+```
+--accent        (your chosen hue, §1)
+--accent-hover  ~8% lighter
+--accent-subtle (accent @ 12% opacity — for selected rows, active nav)
+```
+Everything else — text, icons, chrome — is desaturated grey. The accent marks exactly one
+thing per view: the "do this next" action. That scarcity is what reads as composed.
+
+### Text (on dark)
+```
+--text-primary    #E7E9EE   /* not pure white — softer, less harsh */
+--text-secondary  #A0A4AD
+--text-tertiary   #6B6F78   /* labels, metadata */
+```
+
+### Semantic status (keep meaningful in dark — don't mute into invisibility)
+```
+--success #3BA776   --warning #D9A441   --error #E5484D   --info --accent
+```
+
+### Type
+- **Body / UI:** `Geist` (free, Vercel's own — perfect for this category).
+- **Numbers / data / IDs / code / mono metadata:** `Geist Mono`. Tabular numerals for any
+  metric or usage figure so digits don't jitter.
+- Alt if you want more character in headings: `Plus Jakarta Sans`. Avoid Inter here only
+  because your style-skill palette bans it — Geist is the stronger, distinct choice anyway.
+- Ramp: 12 / 13 / 14 / 16 / 20 / 24 / 32. UI text is 13–14. Resist going big.
+
+### Spacing, radius, motion
+- **Spacing: strict 4px grid** — 4 / 8 / 12 / 16 / 24 / 32 / 48. Every gap, pad, size.
+- **Radius:** 8px inputs/buttons, 12px cards, 16px modals. Double-Bezel = outer 16 / inner 12.
+- **Motion:** 120–160ms, custom cubic-bezier (e.g. `cubic-bezier(0.32, 0.72, 0, 1)`), never
+  `linear`/`ease-in-out`. Animate **only** `transform` and `opacity`. Honor
+  `prefers-reduced-motion`.
+
+**Done when:** a `tokens.css` + `tailwind.config` + shadcn theme exist; flipping
+`data-theme` gives a complete, equal-quality light mode; no raw hex appears in any component.
+
+---
+
+## 4. App shell & information architecture
+
+Build the shell once; every page slots into it.
+
+- **Sidebar:** 240–260px, `--bg-surface`. Nav items **36px tall** (desktop precision, not
+  44px mobile targets). Active item uses `--accent-subtle` background + `--accent` text.
+  Sections: Overview · Bots · (per-bot: Sources / Playground / Conversations / Settings) ·
+  Usage · Billing. Icons: thin, consistent set (Phosphor or Radix — not thick Lucide-heavy).
+- **Org switcher** (top of sidebar): Clerk org context. `org_id` is display-only here —
+  the backend still resolves it server-side (Phase 2 rule). Never trust it client-side.
+- **Command palette (Cmd+K):** shadcn `Command` (cmdk). Jump to any bot, any page, or run
+  actions ("New bot", "Upload doc", "Open playground"). This is the highest-leverage
+  luxury detail in the whole phase — ship it early, in 4.0.
+- **Top bar:** breadcrumb + a usage pill (messages used / plan cap) that turns amber near
+  the limit and links to Billing. Quiet until it matters.
+- **Content:** max-width ~1200px, generous but not sprawling. The top 80–120px of each
+  page is prime real estate — no "Welcome!" banner there.
+
+---
+
+## 5. Sub-phases (strict order — each ends with something demoable)
+
+Ordered so the PLAN.md §6 done-when lands as early as possible: *a non-technical person can
+sign up → create a bot → upload a PDF → chat with it, unaided.* That path is 4.0→4.3.
+
+### 4.0 — Design system + app shell + Cmd+K
+Tokens (§3), shell (§4), Clerk auth wired into Next.js middleware, protected routes,
+command palette skeleton, light/dark toggle.
+**Done when:** you can log in, see the empty shell in both themes, and Cmd+K opens.
+
+### 4.1 — Bots: list + create
+Bot grid (borderless cards: name, status dot, doc count, last-active). "New bot" modal
+(name, optional system prompt). Empty state is a real first-run screen, not a blank page.
+**Done when:** create a bot, see it appear **optimistically** (before the API returns),
+land on its detail page.
+
+### 4.2 — Sources tab (per bot)
+Drag-and-drop upload zone; document list with **live status** (`processing → ready /
+failed`) via polling; per-doc chunk count / pages / error; delete with confirm.
+**Done when:** drop a PDF, watch it move processing→ready without refresh, see chunk count.
+Failed docs show the real error, not a generic toast.
+
+### 4.3 — Playground (per bot) — the money screen
+Streamed chat (SSE) to test the bot. Token-by-token render. **Citations rendered as
+chips** (source + page) under each answer — this is your trust differentiator, make it
+beautiful. Show retrieval honestly: when the bot says "I don't have that information,"
+display it calmly, don't hide it.
+**Done when:** ask a question, watch a grounded, cited answer stream in. *This is the demo
+you show clients* — polish it most.
+
+> After 4.3 the PLAN.md Phase 4 done-when is met. 4.4–4.6 complete the product.
+
+### 4.4 — Conversations viewer
+List of end-user conversations (from widget + playground), filterable by bot. Thread view
+with role, content, citations, latency, token counts (the Phase 3 logging surfaced).
+**Done when:** a real widget conversation appears here with its citations and latency.
+
+### 4.5 — Settings (per bot)
+System prompt editor; model picker that **reads the provider list from the API** (never
+hardcoded — respects the Phase 3 provider factory); public widget key with copy button +
+"regenerate"; danger zone (delete bot).
+**Done when:** change the system prompt, see behavior change in the playground; switching
+model provider works with zero redeploy.
+
+### 4.6 — Usage + plan surface
+Per-org usage: messages used / cap, docs ingested, a small trend chart (`dataviz`).
+Plan card showing current tier + what each unlocks. This is the bridge into Phase 6
+(Stripe) — the "Upgrade" button can stub to `/billing` for now.
+**Done when:** usage numbers match the DB; hitting the free cap shows a graceful, on-brand
+"limit reached" state (not a raw 429).
+
+### 4.7 — Empty states, onboarding, first-run
+Treat first-run as a feature. A 3-step activation checklist on the Overview page: *Create a
+bot → Upload a document → Send a test message.* Each empty state teaches the next action.
+Use `copywriting` for every line here.
+**Done when:** a stranger with zero explanation completes all three steps from the checklist
+alone.
+
+### 4.8 — Polish pass (what separates $$ from $$$)
+Skeleton loaders (never spinners); optimistic UI on every create/delete; hover-elevation
+micro-interactions; toast + inline feedback; full keyboard support; responsive down to
+tablet; a11y (focus rings, contrast, screen-reader table semantics); 60fps check.
+**Done when:** the polish checklist in §6 all passes.
+
+---
+
+## 6. Luxury detail checklist (apply throughout)
+
+- **KPI strip** on Overview: 3–4 cards (total messages, active bots, docs indexed, avg
+  latency), each = big number (Geist Mono, tabular) + trend arrow + a sparkline.
+- **Skeleton loaders**, never spinners. Content fades in; layout never jumps.
+- **Optimistic UI everywhere.** Create/delete/rename land instantly; roll back on failure.
+  Animations should signal "done," not "processing."
+- **Empty states are features** — every one teaches the next action and links to it.
+- **Citations as first-class UI** — chips, hover-to-preview source. Your trust weapon.
+- **Feedback:** toasts for async results, inline for validation. Never a silent action.
+- **Keyboard-first:** Cmd+K everywhere; `⌘↵` to send in playground; `Esc` closes overlays.
+- **Motion budget:** transform/opacity only, 120–160ms, custom easing, reduced-motion
+  respected. If a motion doesn't clarify state, delete it.
+
+---
+
+## 7. Production bar (carried from PLAN.md §7) + Phase 4 exit
+
+- No secrets in the client bundle. `org_id` and plan limits are **never** trusted from the
+  browser — the backend resolves them (Phase 2/3 rules stand).
+- Every API call: loading + error + empty state. No unhandled promise leaves a dead screen.
+- Type-safe API client (generated or hand-typed against the FastAPI schema).
+- Structured, consistent components; tokens only, no raw hex; shadcn correctness rules on.
+- `prefers-reduced-motion`, WCAG 2.2 AA contrast (verify on a real monitor in a dark room,
+  not a calibrated display), keyboard nav.
+
+**Phase 4 is done when:** a non-technical person signs up, creates a bot, uploads a PDF,
+and chats with it — cited answers streaming — **without you explaining anything**, and the
+whole thing looks like a tool someone would pay for. Then: *"Review this phase against
+PLAN.md §6 and PHASE4 §5 'done when' criteria"* before moving to Phase 5 (widget).
+
+---
+
+## 8. Session slicing for Claude Code
+
+One sub-phase (§5) per session. Suggested opening line each time:
+
+> "We're in Phase 4 of the RAG SaaS, sub-phase 4.X per PHASE4_DASHBOARD_PLAN.md. The design
+> tokens in §3 are the source of truth — use `bg-surface`/`accent` semantic tokens only,
+> never raw hex. Build only 4.X. Show me the plan before writing components."
+
+Rules for the sessions:
+- Tokens first, always. If a component needs a color that isn't a token, the token is
+  missing — add it to the system, don't inline a hex.
+- Ask for the isolation/limit behavior to be respected on any data call (no client-trusted
+  `org_id`).
+- Commit per sub-phase; run the build + lint before committing.
+- Never let it invoke a marketing style skill mid-build or add `gsap-scrolltrigger`.
 
 ### Phase 5 — Embeddable widget (2–4 days)
 `loader.js` (paste-able `<script data-bot-key="...">`) injects a chat bubble; iframe chat UI (isolated CSS); streams from `/chat` with the public bot key; "Powered by ..." footer; embed-code snippet shown in dashboard settings.

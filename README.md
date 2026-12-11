@@ -136,6 +136,38 @@ tokens and latency → count it against the plan.
 
 ---
 
+## Evaluation
+
+Measured with a built-in harness (`backend/evals/`) on 4 fictional-company policy
+documents (3 Markdown + one 8-page PDF, 30 chunks) and a 46-question golden set:
+37 answerable questions plus 9 the bot must refuse. Facts are invented so
+the model can't answer from memory, and documents deliberately contain
+look-alike facts ("30 days from purchase" vs "30 days from delivery").
+
+| Metric | Reranker on | Reranker off |
+|---|---:|---:|
+| Hit@1 (right passage ranked first) | **86.5%** | 64.9% |
+| Hit@6 (right passage among the 6 the LLM sees) | **100%** | 94.6% |
+| MRR@6 | **0.919** | 0.770 |
+| Answer accuracy (37 answerable) | **100%** | 94.6% |
+| Refusal recall (9 unanswerable) | **100%** | 100% |
+| Citation validity (no invented sources/pages) | 100% | 100% |
+| PDF page accuracy | 100% | 100% |
+| Total latency p50 / p95 | 15.9 s / 22.8 s | 1.9 s / 5.1 s |
+
+Without the reranker, a look-alike passage from another document led to a
+confident, cited, **wrong** answer. The reranker prevents that, but on CPU it
+costs ~12.6 s per query at 30 candidates, so cutting candidates or using a hosted
+reranker is the next optimisation. Full method, per-question ablation and
+limitations: [`docs/eval_results.md`](docs/eval_results.md).
+
+```bash
+cd backend && python -m evals.run_eval --local-qdrant            # reranker from .env
+cd backend && python -m evals.run_eval --local-qdrant --reranker noop
+```
+
+---
+
 ## Tech stack
 
 | Layer | Tools |
@@ -206,9 +238,11 @@ backend/
     widget/       embeddable loader.js + iframe chat UI
   migrations/     Alembic
   tests/          including test_isolation.py (cross-tenant leakage must be impossible)
+  evals/          RAG eval harness: policy corpus, golden set, run_eval.py, results/
 frontend/         Next.js dashboard
 docs/
   explanation/    per-phase design notes
+  eval_results.md measured retrieval/answer accuracy + reranker ablation
   screenshots/    the images above
 PLAN.md           full architecture and phase plan
 LEARNING.md       concept notes written while building

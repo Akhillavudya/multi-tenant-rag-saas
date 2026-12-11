@@ -36,6 +36,7 @@ from functools import cache
 
 from app.config import Settings, settings
 from app.providers.base import (
+    BillingProvider,
     EmbeddingProvider,
     LLMProvider,
     ProviderAuthError,
@@ -68,15 +69,21 @@ def _require(value: str | None, env_var: str, provider: str) -> str:
 
 
 def _build_gemini(cfg: Settings) -> LLMProvider:
-    from app.providers.llm.gemini import GeminiLLM
+    from app.providers.llm.gemini import DEFAULT_MODEL, GeminiLLM
 
-    return GeminiLLM(api_key=_require(cfg.gemini_api_key, "GEMINI_API_KEY", "gemini"))
+    return GeminiLLM(
+        api_key=_require(cfg.gemini_api_key, "GEMINI_API_KEY", "gemini"),
+        model=cfg.gemini_model or DEFAULT_MODEL,
+    )
 
 
 def _build_groq(cfg: Settings) -> LLMProvider:
-    from app.providers.llm.groq_llm import GroqLLM
+    from app.providers.llm.groq_llm import DEFAULT_MODEL, GroqLLM
 
-    return GroqLLM(api_key=_require(cfg.groq_api_key, "GROQ_API_KEY", "groq"))
+    return GroqLLM(
+        api_key=_require(cfg.groq_api_key, "GROQ_API_KEY", "groq"),
+        model=cfg.groq_model or DEFAULT_MODEL,
+    )
 
 
 def _build_ollama(cfg: Settings) -> LLMProvider:
@@ -167,6 +174,42 @@ _RERANK_BUILDERS: dict[str, Callable[[Settings], RerankProvider]] = {
 
 
 # --------------------------------------------------------------------------
+# Billing (Phase 6)
+# --------------------------------------------------------------------------
+
+
+def _build_stripe_billing(cfg: Settings) -> BillingProvider:
+    from app.providers.billing.stripe_billing import StripeBilling
+
+    return StripeBilling(
+        api_key=_require(cfg.stripe_secret_key, "STRIPE_SECRET_KEY", "stripe"),
+        # Required, not optional. A provider built without a webhook secret can
+        # still create checkout sessions, so the app would look healthy right up
+        # until the first webhook — at which point every subscription change
+        # fails verification and no plan ever updates. Failing at build time
+        # turns a silent billing outage into a startup error naming the variable.
+        webhook_secret=_require(
+            cfg.stripe_webhook_secret, "STRIPE_WEBHOOK_SECRET", "stripe"
+        ),
+    )
+
+
+def _build_fake_billing(cfg: Settings) -> BillingProvider:
+    from app.providers.billing.fake import FakeBilling
+
+    return FakeBilling()
+
+
+_BILLING_BUILDERS: dict[str, Callable[[Settings], BillingProvider]] = {
+    "stripe": _build_stripe_billing,
+    # Reachable ONLY by an explicit get_billing("fake") from a test. There is no
+    # `fake` value for BILLING_PROVIDER that config will accept — see
+    # `get_billing` below for the guard that enforces it.
+    "fake": _build_fake_billing,
+}
+
+
+# --------------------------------------------------------------------------
 # Public API
 # --------------------------------------------------------------------------
 
@@ -213,6 +256,42 @@ def _reranker(name: str) -> RerankProvider:
         raise _unknown("rerank", name, _RERANK_BUILDERS)
     logger.info("building rerank provider", extra={"provider": name})
     return build(settings)
+
+
+@cache
+def _billing(name: str) -> BillingProvider:
+    if (build := _BILLING_BUILDERS.get(name)) is None:
+        raise _unknown("billing", name, _BILLING_BUILDERS)
+    logger.info("building billing provider", extra={"provider": name})
+    return build(settings)
+
+
+def get_billing(name: str | None = None) -> BillingProvider:
+    """Return the configured billing provider, or a specific one by name.
+
+    The `name` argument exists for tests only. Unlike the AI getters, this one
+    refuses to resolve `fake` from configuration:
+
+        get_billing()          -> whatever BILLING_PROVIDER says, never "fake"
+        get_billing("fake")    -> the in-memory fake, for tests
+
+    That asymmetry is deliberate and is the one interesting line in this
+    function. `RERANK_PROVIDER=noop` in production degrades answer quality;
+    `BILLING_PROVIDER=fake` in production would hand out paid plans to anyone
+    who can POST an unsigned webhook. A misconfiguration whose blast radius is
+    "free Business tier for the internet" should not be reachable by editing an
+    env var, so the config path cannot express it at all.
+    """
+    if name is None:
+        configured = settings.billing_provider
+        if configured == "fake":
+            raise ProviderInvalidRequestError(
+                "BILLING_PROVIDER=fake is not selectable by configuration; "
+                "the fake provider is test-only",
+                provider=_FACTORY,
+            )
+        return _billing(configured)
+    return _billing(name)
 
 
 def get_llm(name: str | None = None) -> LLMProvider:

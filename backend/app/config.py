@@ -46,6 +46,14 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     cohere_api_key: str | None = None
 
+    # --- Model names (optional; None = the provider module's DEFAULT_MODEL) ---
+    # Vendors retire models on their own schedule (Groq dropped
+    # llama-3.3-70b-versatile, Google dropped gemini-2.0-flash). With the name
+    # only in code, a retirement is a code change + redeploy; here it is a
+    # one-line .env edit and a restart.
+    gemini_model: str | None = None
+    groq_model: str | None = None
+
     # --- Auth (Phase 2) ---
     clerk_secret_key: str | None = None
     clerk_publishable_key: str | None = None
@@ -102,8 +110,30 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 25 * 1024 * 1024
 
     # --- Billing (Phase 6) ---
+    # `stripe` in every environment; `fake` is selected explicitly by tests via
+    # the factory's `name` argument, never by config. A provider that grants
+    # paid plans without taking money must not be one env var away from
+    # production — the other providers can default freely, this one cannot.
+    billing_provider: str = "stripe"
+
     stripe_secret_key: str | None = None
     stripe_webhook_secret: str | None = None
+
+    # Price ids (`price_...`) created once by hand in the Stripe dashboard, per
+    # PLAN §6. Config rather than a `prices` table because they are deployment
+    # identity, not data: test mode and live mode have entirely different ids
+    # for the same product, and a DB row would have to be edited on every
+    # environment while an env var is already per-environment. There is no free
+    # price — free is the absence of a subscription, not a $0 one, which keeps
+    # Stripe out of the path of every org that never pays.
+    stripe_price_pro: str | None = None
+    stripe_price_business: str | None = None
+
+    # Where Stripe sends the browser back to. Configured rather than derived
+    # from the request, because the request's Host header is attacker-controlled
+    # and this value ends up in a redirect — deriving it is a textbook open
+    # redirect. Dev default matches the Next.js dashboard.
+    frontend_base_url: str = "http://localhost:3000"
 
     # --- Derived ---
     @property

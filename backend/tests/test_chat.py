@@ -775,6 +775,24 @@ def test_a_provider_failure_becomes_an_error_frame(
     assert payload_of(events, "error")["error"] == "provider_unavailable"
 
 
+def test_an_error_frame_never_forwards_raw_provider_text(
+    chat_client: TestClient, acme: Tenant, turn: FakeTurn
+) -> None:
+    """Vendor error strings are written for the operator, not the visitor:
+    they name the vendor, quote quota details, and can echo request fragments.
+    The visitor gets a stable, human sentence keyed off the error code."""
+    raw = "429 RESOURCE_EXHAUSTED: quota for project 1234 key AIzaSyFAKE exhausted"
+    turn.error = ProviderRateLimitError(raw, provider="gemini")
+
+    error = payload_of(sse_events(ask(chat_client, acme)), "error")
+
+    assert error["error"] == "provider_unavailable"
+    assert "AIza" not in error["message"]
+    assert "gemini" not in error["message"].lower()
+    assert "1234" not in error["message"]
+    assert error["message"]  # still says *something* a person can act on
+
+
 def test_a_failed_answer_is_refunded(
     chat_client: TestClient, acme: Tenant, turn: FakeTurn, db: Session
 ) -> None:

@@ -39,7 +39,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "gemini-2.0-flash"
+# Overridable via GEMINI_MODEL; vendors retire models (gemini-2.0-flash went
+# 404 in 2026), so this is only the fallback when .env says nothing.
+DEFAULT_MODEL = "gemini-2.5-flash"
 
 # Grounded RAG answers should be near-deterministic: the facts are in the
 # context, so creative variation is only an opportunity to drift from them.

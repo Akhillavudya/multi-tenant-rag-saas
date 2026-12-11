@@ -1,0 +1,978 @@
+{
+  "run": {
+    "timestamp_utc": "20261211T075741Z",
+    "golden_set_version": 1,
+    "llm": "gemini",
+    "llm_provider_setting": "gemini",
+    "embedder": "bge_local",
+    "reranker": "noop",
+    "top_k": 6,
+    "candidates": 40,
+    "vector_store": "local :memory:"
+  },
+  "summary": {
+    "questions": 29,
+    "scored": 29,
+    "errors": 0,
+    "answerable": 23,
+    "unanswerable": 6,
+    "retrieval": {
+      "hit@1": 0.913,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.957
+    },
+    "generation": {
+      "answer_accuracy": 1.0,
+      "citation_rate": 1.0,
+      "false_refusal_rate": 0.0,
+      "refusal_recall": 1.0,
+      "refusal_precision": 1.0,
+      "overall_accuracy": 1.0
+    },
+    "latency_ms": {
+      "retrieval_ms": {
+        "p50": 25.3,
+        "p95": 32.0
+      },
+      "first_token_ms": {
+        "p50": 1263.4,
+        "p95": 2974.5
+      },
+      "total_ms": {
+        "p50": 1370.8,
+        "p95": 3086.8
+      }
+    },
+    "by_category": {
+      "conditional": {
+        "n": 6,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "distractor": {
+        "n": 6,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "factual": {
+        "n": 6,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "multi_fact": {
+        "n": 3,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "paraphrase": {
+        "n": 2,
+        "accuracy": 1.0,
+        "hit@6": 1.0
+      },
+      "unanswerable": {
+        "n": 6,
+        "accuracy": 1.0,
+        "hit@6": null
+      }
+    },
+    "failed_ids": [],
+    "errored_ids": []
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "factual",
+      "question": "How long do I have to return an item?",
+      "answerable": true,
+      "answer": "Customers may return unused items within 30 days of the delivery date, while members of the Trailhead Club loyalty program receive an extended return window of 60 days [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 37.5,
+      "first_token_ms": 2974.5,
+      "total_ms": 3086.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "question": "How much does expedited shipping cost and how quickly does it arrive?",
+      "answerable": true,
+      "answer": "Expedited shipping costs $14.99 and delivers within 2 business days [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 28.8,
+      "first_token_ms": 1108.0,
+      "total_ms": 1257.4,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "question": "What is the minimum password length for work accounts?",
+      "answerable": true,
+      "answer": "The minimum password length for work accounts is 14 characters [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 24.3,
+      "first_token_ms": 937.0,
+      "total_ms": 1122.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "question": "How much parental leave does the primary caregiver get?",
+      "answerable": true,
+      "answer": "The primary caregiver of a new child receives 16 weeks of fully paid parental leave [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 25.1,
+      "first_token_ms": 1556.4,
+      "total_ms": 1557.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "question": "How many days a week are hybrid employees expected in the office?",
+      "answerable": true,
+      "answer": "Hybrid employees are expected in the office 3 days per week [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 24.9,
+      "first_token_ms": 1205.1,
+      "total_ms": 1271.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "question": "What is the monthly internet allowance for remote employees?",
+      "answerable": true,
+      "answer": "The monthly internet allowance for remote employees is $40 [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 24.5,
+      "first_token_ms": 873.3,
+      "total_ms": 1017.4,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q07",
+      "category": "distractor",
+      "question": "What is the deadline for submitting an expense claim?",
+      "answerable": true,
+      "answer": "Expense claims must be submitted within 30 days of the date the expense was incurred [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        2
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.5,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 25.0,
+      "first_token_ms": 1546.7,
+      "total_ms": 1672.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q08",
+      "category": "distractor",
+      "question": "What warranty comes with a headlamp?",
+      "answerable": true,
+      "answer": "Headlamps carry a 2-year warranty against manufacturing defects [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 28.3,
+      "first_token_ms": 1065.8,
+      "total_ms": 1168.4,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q09",
+      "category": "distractor",
+      "question": "How long is the warranty on hiking boots?",
+      "answerable": true,
+      "answer": "Footwear carries a 1-year warranty against manufacturing defects, counted from the date of purchase [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 26.3,
+      "first_token_ms": 1319.2,
+      "total_ms": 1429.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q10",
+      "category": "distractor",
+      "question": "My parcel shows as delivered but never arrived. How soon do I need to report it?",
+      "answerable": true,
+      "answer": "You must report the missing parcel within 14 days of the delivery date [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 25.6,
+      "first_token_ms": 1312.4,
+      "total_ms": 1496.0,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q11",
+      "category": "distractor",
+      "question": "How long does Halden take to respond when I ask for a copy of my personal data?",
+      "answerable": true,
+      "answer": "Halden responds to data access requests within 45 days [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 32.0,
+      "first_token_ms": 1148.1,
+      "total_ms": 1290.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q12",
+      "category": "distractor",
+      "question": "Within how many days must a conflict of interest be reported?",
+      "answerable": true,
+      "answer": "Within 10 business days of the employee becoming aware of it [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 25.0,
+      "first_token_ms": 1225.1,
+      "total_ms": 1384.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q13",
+      "category": "conditional",
+      "question": "I'm a Trailhead Club member. How long is my return window?",
+      "answerable": true,
+      "answer": "Members of the Trailhead Club loyalty program receive an extended return window of 60 days from delivery [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 24.5,
+      "first_token_ms": 864.9,
+      "total_ms": 935.0,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q14",
+      "category": "conditional",
+      "question": "Can I return a gift card?",
+      "answerable": true,
+      "answer": "No, gift cards are final sale and cannot be returned [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 27.6,
+      "first_token_ms": 975.1,
+      "total_ms": 1064.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q15",
+      "category": "conditional",
+      "question": "My order total is $60. Do I pay for standard shipping, and how much?",
+      "answerable": true,
+      "answer": "Standard shipping on orders under $75 costs a flat fee of $5.99 [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 25.0,
+      "first_token_ms": 1285.7,
+      "total_ms": 1461.1,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q16",
+      "category": "conditional",
+      "question": "I have worked at Halden for 6 years. How many PTO days do I get per year?",
+      "answerable": true,
+      "answer": "You get 21 days per year [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 29.6,
+      "first_token_ms": 1263.4,
+      "total_ms": 1375.5,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q17",
+      "category": "conditional",
+      "question": "Can I get expedited shipping on a kayak?",
+      "answerable": true,
+      "answer": "No, expedited shipping is not available for orders containing kayaks [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 23.6,
+      "first_token_ms": 1202.3,
+      "total_ms": 1315.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q18",
+      "category": "conditional",
+      "question": "Will Halden reimburse a business class flight for a 10-hour trip?",
+      "answerable": true,
+      "answer": "No, business class is not reimbursed under any circumstances [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 24.7,
+      "first_token_ms": 860.5,
+      "total_ms": 1003.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q19",
+      "category": "multi_fact",
+      "question": "After I send a return, how long does inspection take and how long until the refund shows up?",
+      "answerable": true,
+      "answer": "Inspection takes up to 3 business days after the parcel arrives [halden_policy_handbook.md p.1]. Once the item passes inspection, the refund normally appears within 5 to 7 business days, depending on your bank [halden_policy_handbook.md p.1].",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [
+        1,
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 27.6,
+      "first_token_ms": 875.8,
+      "total_ms": 1362.0,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q20",
+      "category": "multi_fact",
+      "question": "What are the daily meal caps for domestic and for international travel?",
+      "answerable": true,
+      "answer": "Meal expenses are capped at $60 per day for domestic travel and $85 per day for international travel [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 23.5,
+      "first_token_ms": 1408.5,
+      "total_ms": 1519.0,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q21",
+      "category": "multi_fact",
+      "question": "How many bereavement days do I get for a grandparent compared with a parent?",
+      "answerable": true,
+      "answer": "Employees receive 5 days of paid bereavement leave for the death of a parent, and 2 days for a grandparent [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '"
+      ],
+      "evidence_ranks": [
+        1,
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 25.3,
+      "first_token_ms": 1369.5,
+      "total_ms": 1370.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q22",
+      "category": "paraphrase",
+      "question": "I lost my work laptop on the train. What do I need to do?",
+      "answerable": true,
+      "answer": "A lost or stolen work device must be reported to the IT Service Desk within 24 hours [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [
+        2
+      ],
+      "hits": {
+        "hit@1": false,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 0.5,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 26.6,
+      "first_token_ms": 1664.7,
+      "total_ms": 1815.8,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "q23",
+      "category": "paraphrase",
+      "question": "Does Halden make money by selling my information to advertisers?",
+      "answerable": true,
+      "answer": "No, Halden does not sell customers' personal data to third parties [halden_policy_handbook.md].",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'"
+      ],
+      "evidence_ranks": [
+        1
+      ],
+      "hits": {
+        "hit@1": true,
+        "hit@3": true,
+        "hit@6": true
+      },
+      "reciprocal_rank": 1.0,
+      "declined": false,
+      "answer_correct": true,
+      "cited_source": true,
+      "retrieval_ms": 25.2,
+      "first_token_ms": 936.3,
+      "total_ms": 1093.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u01",
+      "category": "unanswerable",
+      "question": "Does Halden offer price matching if I find a lower price elsewhere?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "retrieval_ms": 30.1,
+      "first_token_ms": 4995.7,
+      "total_ms": 5058.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u02",
+      "category": "unanswerable",
+      "question": "Which health insurance provider does Halden use for employees?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "retrieval_ms": 26.6,
+      "first_token_ms": 1294.3,
+      "total_ms": 1362.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u03",
+      "category": "unanswerable",
+      "question": "Can I bring my dog to the office?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "retrieval_ms": 27.6,
+      "first_token_ms": 1341.9,
+      "total_ms": 1393.7,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u04",
+      "category": "unanswerable",
+      "question": "What is the employer match on the 401(k) retirement plan?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "retrieval_ms": 25.1,
+      "first_token_ms": 1377.8,
+      "total_ms": 1440.3,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u05",
+      "category": "unanswerable",
+      "question": "What are the opening hours of the Boise returns center?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "retrieval_ms": 25.6,
+      "first_token_ms": 990.7,
+      "total_ms": 1073.1,
+      "error": null,
+      "correct": true
+    },
+    {
+      "id": "u06",
+      "category": "unanswerable",
+      "question": "Who is the CEO of Halden Outdoor Co.?",
+      "answerable": false,
+      "answer": "I don't have that information.",
+      "retrieved": [
+        "halden_policy_handbook.md | '### A3. Product Warranty Backpacks and tents are covered by the Halden Lifetime '",
+        "halden_policy_handbook.md | '# Halden Outdoor Co. — Customer and Employee Policy Handbook Version 4.2, effect'",
+        "halden_policy_handbook.md | 'Each order includes one free size exchange. Additional exchanges on the same\\nord'",
+        "halden_policy_handbook.md | 'Meal expenses are capped at $60 per day for domestic travel and $85 per day\\nfor '",
+        "halden_policy_handbook.md | 'Analytics cookies are optional and can be switched off in the cookie settings\\npa'",
+        "halden_policy_handbook.md | 'The primary caregiver of a new child, by birth, adoption, or foster placement,\\nr'"
+      ],
+      "evidence_ranks": [],
+      "hits": {},
+      "reciprocal_rank": 0.0,
+      "declined": true,
+      "answer_correct": false,
+      "cited_source": false,
+      "retrieval_ms": 24.1,
+      "first_token_ms": 2167.0,
+      "total_ms": 2428.0,
+      "error": null,
+      "correct": true
+    }
+  ]
+}
