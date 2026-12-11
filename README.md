@@ -16,7 +16,7 @@ that cites its sources and refuses to guess when the answer isn't there.
 ![Clerk](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)
 ![Stripe](https://img.shields.io/badge/Stripe-test%20mode-635BFF?logo=stripe&logoColor=white)
 
-<img src="docs/screenshots/10-cited-answers.png" alt="Playground: two streamed answers, each with clickable source citations" width="900">
+<img src="docs/screenshots/10-cited-answers.png" alt="Conversation transcript: answers with numbered citations and source chips, plus a refused out-of-scope question" width="900">
 
 </div>
 
@@ -33,6 +33,15 @@ that cites its sources and refuses to guess when the answer isn't there.
 - **Swappable AI providers.** LLM, embedder and reranker sit behind one factory. Switching
   Gemini → Groq → Ollama (or a paid model) is an `.env` edit, not a code change, and
   Gemini automatically falls back to Groq if it fails before the first token.
+- **Embeddable widget.** One `<script>` tag puts the chatbot on any website. The launcher
+  lives in a shadow root and the chat in an iframe, so the host page's CSS can't break it,
+  and the public bot key can only chat with that one bot.
+- **Measured, not guessed.** A 46-question evaluation set scores retrieval and answers:
+  100% answer accuracy and 100% refusal of unanswerable questions with the reranker on
+  ([details below](#evaluation)).
+- **A dashboard you can run a support bot from.** Conversation inbox with sources and
+  latency per answer, per-bot instructions and model choice, widget-key rotation, and a
+  usage page with quota meters and a daily trend.
 - **Async ingestion.** Uploads return immediately; a Celery worker parses → chunks →
   embeds → upserts in the background (Uploading → Queued → Ready in ~4 s for a small PDF).
 - **SaaS plumbing.** Per-plan limits on bots, documents and monthly messages, Redis token-bucket
@@ -81,14 +90,41 @@ The list polls until every document is `Ready` (or `Failed`, with a reason).
 Answers stream token-by-token over Server-Sent Events. Each one shows its sources plus
 total latency and time-to-first-token.
 
-| Cited answers | Out-of-scope question |
-|:---:|:---:|
-| <img src="docs/screenshots/10-cited-answers.png" alt="Answers with citations" width="440"> | <img src="docs/screenshots/12-out-of-scope.png" alt="Bot refuses an unrelated question" width="440"> |
-
 Ask something the documents don't cover and the bot answers *"I don't have that information"*
 instead of making something up.
 
-### 5. Billing and quick navigation
+### 5. Review every conversation
+
+*(The screenshot at the top of this page.)* Every thread from the playground and the website widget lands in one inbox, filterable by bot.
+Inline `[file p.N]` citations from the model become numbered superscripts that match the source
+chips, and each answer shows its latency and token counts, which is the first place to look when
+an answer is wrong. The last exchange above is the bot declining a question its documents
+don't cover.
+
+### 6. Tune each bot and watch usage
+
+| Bot settings | Usage |
+|:---:|:---:|
+| <img src="docs/screenshots/14-bot-settings.png" alt="Per-bot settings: name, instructions, model provider" width="440"> | <img src="docs/screenshots/15-usage.png" alt="Usage page with quota meters and messages-per-day chart" width="440"> |
+
+Each bot has its own instructions and can be pinned to a different model. The options come from
+the backend's provider registry, and a change applies on the next message with no redeploy. The
+same tab regenerates the widget key (the old one stops working immediately) and deletes the bot.
+The usage page reads the same counters the API uses to enforce plan caps, so what it shows and
+what the API refuses always agree. Hitting a cap shows an upgrade prompt, not an error.
+
+### 7. Embed it on any website
+
+| Embed snippet | On a site we never touched |
+|:---:|:---:|
+| <img src="docs/screenshots/16-embed-snippet.png" alt="Settings page with the embed script tag" width="440"> | <img src="docs/screenshots/17-widget.png" alt="Chat widget open on a plain demo website" width="440"> |
+
+Paste one script tag before `</body>`. The demo page (`demo/embed-test.html`) deliberately
+styles every `<button>` as a full-width yellow block in a cursive font; the widget still renders
+as a pill in the corner because it is isolated in a shadow root and an iframe. Each bot can
+restrict which domains may embed it, and the "Powered by" footer is enforced server-side by plan.
+
+### 8. Billing and quick navigation
 
 | Plans (Stripe test mode) | Command palette (`Ctrl K`) |
 |:---:|:---:|
@@ -177,7 +213,7 @@ cd backend && python -m evals.run_eval --local-qdrant --reranker noop
 | AI | Gemini, Groq, sentence-transformers (bge embedder + reranker) |
 | Frontend | Next.js 16 (App Router), React 19, Tailwind CSS v4, shadcn/ui, cmdk |
 | Auth and billing | Clerk, Stripe (test mode) |
-| Quality | pytest (179 tests), ruff, black, pre-commit, ESLint, TypeScript strict |
+| Quality | pytest (201 tests), ruff, black, pre-commit, ESLint, TypeScript strict |
 
 ---
 
@@ -214,6 +250,14 @@ npm run dev            # http://localhost:3000
 **Try it:** with a Clerk development instance you can sign in as `demo+clerk_test@example.com`
 using the verification code `424242`, so no real inbox is needed.
 
+**Try the widget:** copy a bot's snippet from **Settings**, put its key in the `data-bot-key`
+attribute at the bottom of `demo/embed-test.html`, then serve the folder over HTTP (a `file://`
+page can't call the API):
+
+```bash
+python -m http.server 5500 --directory demo   # open http://localhost:5500/embed-test.html
+```
+
 **Swap the model:** set `LLM_PROVIDER=groq` (or `ollama`), or change `GEMINI_MODEL` / `GROQ_MODEL`
 in `.env` and restart. No code changes.
 
@@ -239,7 +283,8 @@ backend/
   migrations/     Alembic
   tests/          including test_isolation.py (cross-tenant leakage must be impossible)
   evals/          RAG eval harness: policy corpus, golden set, run_eval.py, results/
-frontend/         Next.js dashboard
+frontend/         Next.js dashboard (bots, sources, playground, conversations, usage, billing, settings)
+demo/             embed-test.html: a plain "client site" for trying the widget
 docs/
   explanation/    per-phase design notes
   eval_results.md measured retrieval/answer accuracy + reranker ablation
